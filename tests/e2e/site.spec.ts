@@ -16,9 +16,8 @@ test('搜尋、網址、活動詳情及照片分類', async ({ page }) => {
     await expect(page.getByRole('heading', { name: '重溫每一次真摯的相遇' })).toBeVisible();
     const search = page.getByRole('searchbox', { name: '搜尋活動名稱或地點' });
 
-    for (const control of await page.locator('.filter-bar__control').all()) {
-      await expect(control).toHaveCSS('height', '32px');
-    }
+    await expect(search).toHaveCSS('height', '32px');
+    await expect(page.getByRole('combobox', { name: '活動時間' })).toHaveCSS('height', '32px');
     const homeCategories = page.getByRole('group', { name: '活動分類' });
 
     await expect(homeCategories.getByRole('button', { name: /^全部/ })).toHaveAttribute('data-variant', 'secondary');
@@ -26,11 +25,11 @@ test('搜尋、網址、活動詳情及照片分類', async ({ page }) => {
     await expect(page.getByText('顯示 1 場活動')).toBeVisible();
     await expect(page).toHaveURL('/');
     await page
-      .getByRole('link', { name: /森林筆記示範日/ })
+      .getByRole('link', { name: /森林筆記日/ })
       .last()
       .click();
     await expect(page).toHaveURL(/events\/forest/);
-    await expect(page.getByRole('heading', { name: /森林筆記示範日/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /森林筆記日/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /瀏覽更多精彩照片/ })).toBeVisible();
     await page.getByRole('button', { name: /瀏覽更多精彩照片/ }).click();
     await expect(page.getByRole('button', { name: /瀏覽更多精彩照片/ })).toHaveCount(0);
@@ -53,9 +52,9 @@ test('搜尋、網址、活動詳情及照片分類', async ({ page }) => {
 });
 test('未預產生活動與不存在網址', async ({ page }) => {
   await page.goto('/events/hiking');
-  await expect(page.getByRole('heading', { name: /丘陵散步示範日/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /丘陵散步日/ })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: /丘陵散步示範日/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /丘陵散步日/ })).toBeVisible();
   await page.goto('/events/not-real');
   await expect(page.getByRole('heading', { name: '找不到這個頁面' })).toBeVisible();
 });

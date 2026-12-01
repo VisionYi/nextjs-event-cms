@@ -123,7 +123,7 @@ test('跨年活動、伺服器查詢與分批、管理清單與返回條件', as
     for (const slug of draftSlugs) {
       await page.getByRole('link', { name: '發起新活動' }).click();
       const form = page.locator('form:visible').filter({ has: page.getByRole('heading', { name: '新增活動', exact: true }) });
-      const richText = form.getByRole('textbox', { name: '文章內文' });
+      const richText = form.frameLocator('iframe.tox-edit-area__iframe').locator('body[contenteditable]');
       const title = form.getByLabel('活動標題', { exact: true });
       const code = form.getByLabel('活動代碼：', { exact: true });
 
@@ -131,7 +131,7 @@ test('跨年活動、伺服器查詢與分批、管理清單與返回條件', as
       await expect(title).toHaveValue('');
       await expect(form.getByLabel('活動日期', { exact: true })).toHaveValue('');
       await expect(form.getByLabel('YouTube 影片連結')).toHaveValue('');
-      await expect(richText).toHaveValue('');
+      await expect(richText).toHaveText('');
       await code.fill(slug);
       await title.fill(slug);
       await form.getByLabel('活動摘要').fill('測試摘要');
@@ -141,7 +141,7 @@ test('跨年活動、伺服器查詢與分批、管理清單與返回條件', as
       await richText.fill(slug + ' 內容');
       await form.getByRole('button', { name: '全部儲存成草稿', exact: true }).click();
       await expect(page).toHaveURL(url => url.pathname === `/admin/events/${slug}/edit`);
-      await expect(page.getByRole('textbox', { name: '文章內文' })).toHaveValue(slug + ' 內容');
+      await expect(page.frameLocator('iframe.tox-edit-area__iframe').locator('body[contenteditable]')).toHaveText(slug + ' 內容');
       await page.getByRole('navigation', { name: '管理後台分頁' }).getByRole('link', { name: '活動管理' }).click();
       await expect(q).toHaveValue(eventIds[30]);
     }

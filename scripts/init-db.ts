@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { EVENTS, DETAIL } from './fixtures';
 import { createEventSchema } from '@/contracts/events';
+import { importBundle, loadBundle } from './activity-bundle';
 
 const testOnly = process.argv.includes('--test-only');
 const database = testOnly ? 'event_cms_test' : 'event_cms_dev';
@@ -25,8 +26,8 @@ function prisma(args: string[], url?: string) {
 async function seedDemoAlbum(db: pg.Client) {
   const directory = resolve(process.env.EVENT_PHOTO_UPLOAD_DIR || '.local-media/event-photos');
   const demoPhotos = [
-    ['d0a4ade4-eaef-4ce0-aacc-93e7447daff1', '示範相簿 1', 'public/images/demo-landscape-2.jpg'],
-    ['d0a4ade4-eaef-4ce0-aacc-93e7447daff2', '示範相簿 2', 'public/images/demo-landscape-3.jpg'],
+    ['d0a4ade4-eaef-4ce0-aacc-93e7447daff1', '林間步道', 'public/images/demo-landscape-2.jpg'],
+    ['d0a4ade4-eaef-4ce0-aacc-93e7447daff2', '山谷遠景', 'public/images/demo-landscape-3.jpg'],
   ] as const;
   const category = 'demo-forest-album';
 
@@ -58,6 +59,8 @@ async function seedDemoAlbum(db: pg.Client) {
 }
 
 async function main() {
+  const bundlePath = testOnly ? undefined : process.env.SEED_BUNDLE;
+  const bundle = bundlePath ? await loadBundle(bundlePath) : undefined;
   const ownerPassword = process.env.DB_OWNER_PASSWORD;
   const appPassword = process.env.DB_APP_PASSWORD;
 
@@ -103,9 +106,11 @@ async function main() {
       GRANT SELECT, INSERT ON public.event_photo_categories TO memoir_app;
       GRANT UPDATE (removed_at) ON public.event_photo_categories TO memoir_app;
       GRANT SELECT, INSERT, UPDATE ON public.event_photos TO memoir_app;`);
+    if (bundle) await importBundle(owner, bundle);
   } finally {
     await owner.end();
   }
+  if (bundle) return;
   const client = new pg.Client({ ...options, database, user: 'memoir_app', password: appPassword });
 
   await client.connect();

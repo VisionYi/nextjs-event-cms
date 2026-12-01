@@ -37,6 +37,6 @@ expect(logs).toHaveLength(1);expect(JSON.stringify(logs)).not.toContain('分頁�
  const owner=new pg.Client({host:'127.0.0.1',port:5444,database:'event_cms_test',user:'memoir_owner',password:process.env.DB_OWNER_PASSWORD});
 
 await owner.connect();
- try {await owner.query('REVOKE SELECT ON comments FROM memoir_app');await page.reload();await expect(page.locator('#comments')).toContainText('留言載入失敗');await expect(page.getByRole('heading',{name:'森林筆記示範日',exact:true})).toBeVisible();}finally{await owner.query('GRANT SELECT ON comments TO memoir_app');await owner.end();}
+ try {await owner.query('REVOKE SELECT ON comments FROM memoir_app');await page.reload();await expect(page.locator('#comments')).toContainText('留言載入失敗');await expect(page.getByRole('heading',{name:'森林筆記日',exact:true})).toBeVisible();}finally{await owner.query('GRANT SELECT ON comments TO memoir_app');await owner.end();}
  }finally {await client.query('DELETE FROM comments WHERE author_id=ANY($1::text[])',[[id,other]]);await client.query('DELETE FROM members WHERE id=ANY($1::text[])',[[id,other]]);await client.query('DELETE FROM auth_users WHERE id=$1',[id]);await client.end();}
 });

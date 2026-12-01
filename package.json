@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-tinymce.mjs",
     "dev": "node scripts/dev.mjs",
+    "prebuild": "node scripts/copy-tinymce.mjs",
     "build": "next build",
     "start": "node scripts/start.mjs",
     "lint": "eslint .",
@@ -25,6 +27,7 @@
     "@dnd-kit/react": "0.5.3",
     "@prisma/orm-postgres": "8.0.0-rc.23",
     "@ramka/react": "0.0.2",
+    "@tinymce/tinymce-react": "6.3.1",
     "better-auth": "1.7.20",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -42,6 +45,7 @@
     "server-only": "0.0.1",
     "sharp": "0.35.5",
     "tailwind-merge": "3.3.1",
+    "tinymce": "8.10.2",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -129,3 +129,14 @@
 #event-album {
   scroll-margin-top: 1rem;
 }
+
+.status-page {
+  display: grid;
+  align-content: center;
+  min-height: 55vh;
+  gap: 1rem;
+}
+
+.status-page a {
+  justify-self: start;
+}

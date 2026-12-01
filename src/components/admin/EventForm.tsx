@@ -7,7 +7,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from '@/components/ui/native-select';
-import ArticleEditor from './ArticleEditor';
+import dynamic from 'next/dynamic';
 import { Plus, Trash2 } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import EventHero from '@/components/EventHero';
@@ -21,6 +21,11 @@ import ActivityImage from '@/components/ActivityImage';
 import type { CmsFields } from '@/contracts/cms';
 import { sortTimeline } from '@/lib/event-media';
 import { Badge } from '@/components/ui/badge';
+
+const ArticleEditor = dynamic(() => import('./ArticleEditor'), {
+  ssr: false,
+  loading: () => <p>載入文章編輯器…</p>,
+});
 
 type TimelineItem = NonNullable<CmsFields['timeline']>[number];
 
@@ -590,7 +595,7 @@ function EventFormSession({
           </h3>
           <p>作者：{initial.article.author}</p>
           <ArticleEditor
-            value={value.article.bodyHtml}
+            initialValue={initial.article.bodyHtml}
             disabled={busy}
             onChange={(html) => {
               if (html !== value.article.bodyHtml)

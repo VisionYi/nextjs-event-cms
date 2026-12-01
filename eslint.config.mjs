@@ -28,5 +28,5 @@ export default defineConfig([
       ],
     },
   },
-  globalIgnores(['labs/**', '.local-media/**', '.next/**', 'out/**', 'build/**', 'test-results/**', 'playwright-report/**', 'next-env.d.ts', 'src/prisma/contract.d.ts']),
+  globalIgnores(['labs/**', 'public/tinymce/**', '.local-media/**', '.next/**', 'out/**', 'build/**', 'test-results/**', 'playwright-report/**', 'next-env.d.ts', 'src/prisma/contract.d.ts']),
 ]);

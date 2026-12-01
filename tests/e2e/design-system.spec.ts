@@ -83,7 +83,7 @@ test('共用樣式維持核准色票、尺寸、欄位狀態與響應式版面',
       await expect(textarea).toHaveCSS('padding', '4px 10px');
       const destructive = page.getByRole('button', { name: '移除第 1 筆', exact: true });
 
-      await expect(page.getByRole('textbox', { name: '文章內文' })).toBeVisible();
+      await expect(page.frameLocator('iframe.tox-edit-area__iframe').locator('body[contenteditable]')).toBeVisible();
       await expect(async () => {
         await destructive.hover();
         await expect(destructive).toHaveCSS('background-color', 'rgb(253, 209, 210)', { timeout: 1000 });

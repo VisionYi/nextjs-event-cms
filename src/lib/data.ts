@@ -27,12 +27,12 @@ export const HOME = {
     eyebrow: '共好・共創・共享',
     title: '想為你的小組或下一場聚會，',
     highlight: '留下專屬的生命回憶？',
-    description: '這裡展示活動內容如何從草稿走到公開頁，包含活動紀實、相簿和會員互動。',
+    description: '天堂體系支持每一位夥伴自主發起健康、溫暖、有愛的實體聚會。我們提供相簿空間、活動行事曆與宣傳支援，陪伴你開啟更多美好聯結。',
   },
   footer: {
     title: '天堂體系',
     description: '記錄每一次相聚，留下每一段回憶。',
-    copyright: '天堂體系活動回憶錄 · Next.js 作品演示',
+    copyright: '© 2026 天堂體系 Energy Heaven Community. All rights reserved.',
     values: ['溫暖連結', '能量傳遞', '生命共好'],
   },
 };

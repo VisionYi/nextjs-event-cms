@@ -45,8 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </header>
           </div>
-          <p className="mx-auto max-w-screen-xl px-4 py-2 text-sm">作品演示 · 活動與圖片皆為示範資料</p>
-        {children}
+          {children}
           <footer className="site-footer">
             <div className="site-footer__inner">
               <Link href="/" className="site-footer__title">

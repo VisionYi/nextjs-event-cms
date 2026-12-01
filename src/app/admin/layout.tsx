@@ -4,6 +4,7 @@ import { DashboardLoading } from '@/components/DashboardLoading';
 import { Suspense } from 'react';
 import { AdminActivityFiltersProvider } from '@/components/admin/AdminActivityFilters';
 import DashboardNav from '@/components/DashboardNav';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { profileSetupPath } from '@/lib/member-policy';
 import { authorizeRole } from '@/services/auth';
@@ -22,9 +23,10 @@ async function AuthorizedAdminLayout({
       redirect('/login?returnTo=/admin/events');
 
     return (
-      <main className="home-container dashboard-shell admin">
-        <h1>管理後台</h1>
+      <main className="page status-page">
+        <h1>無法查看管理後台</h1>
         <p role="alert">{auth.message}</p>
+        <Link href="/">返回活動首頁</Link>
       </main>
     );
   }
