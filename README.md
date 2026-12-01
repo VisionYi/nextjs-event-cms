@@ -14,19 +14,39 @@
 
 ## 本機啟動
 
-準備 Docker、Node.js 24 以上和 npm 11 以上，在 repo 根目錄執行：
+1. **準備環境**
 
-```sh
-npm ci
-make db-init
-npm run dev
-```
+   啟動 Docker，確認 Node.js 24 以上及 npm 11 以上。接下來的指令都在 repo 根目錄執行。
 
-前台在 [http://localhost:3000](http://localhost:3000)，PostgreSQL 在 `127.0.0.1:5444`。初始化會建立本機 `.env`，加入合成活動與照片。重跑保留已編輯資料。兩個網站若都用 3000，先停止正在使用該埠的網站。
+2. **安裝套件並建立本機設定**
 
-要操作真實登入，在 `.env` 填入自己的 `AUTH_GOOGLE_ID`、`AUTH_GOOGLE_SECRET`、`BETTER_AUTH_URL` 與隨機產生的 `BETTER_AUTH_SECRET`。在 Google OAuth client 登記 `http://localhost:3000/api/auth/callback/google`。若 OAuth App 在 Testing，把登入帳號加到測試使用者。管理員和一般會員的本機白名單可分別透過 `SEED_SUPER_ADMIN_EMAIL`、`SEED_MEMBER_EMAIL` 設定，再執行 `make db-init`。首次登入會要求補填姓名與暱稱。
+   ```sh
+   npm ci
+   make db-env
+   ```
 
-本機若已有活動匯入包，可在空白開發庫初始化前，把 `SEED_BUNDLE` 設為匯入包目錄。匯入會檢查媒體校驗值及資料引用。靜態圖檔須放在對應的 `public/images/` 位置。
+3. **設定 Google 登入（要使用會員或後台時）**
+
+   - 在 `.env` 填入 `AUTH_GOOGLE_ID`、`AUTH_GOOGLE_SECRET`、`BETTER_AUTH_URL=http://localhost:3000` 和隨機產生的 `BETTER_AUTH_SECRET`。
+   - 在 Google OAuth client 登記 `http://localhost:3000/api/auth/callback/google`。OAuth App 若處於 Testing，把登入帳號加入測試使用者。
+   - 在 `.env` 用 `SEED_SUPER_ADMIN_EMAIL` 設定管理員，用 `SEED_MEMBER_EMAIL` 設定一般會員。首次登入後依畫面補填姓名與暱稱。
+
+4. **初始化資料庫**
+
+   ```sh
+   make db-init
+   ```
+
+   - PostgreSQL 使用 `127.0.0.1:5444`。預設建立合成活動和照片，重跑會保留既有內容。
+   - 若要匯入自己的活動，請在空白庫初始化前用 `SEED_BUNDLE` 指定匯入包目錄，並把對應的靜態圖檔放在 `public/images/`。初始化會驗證資料引用和媒體校驗值。
+
+5. **啟動網站**
+
+   ```sh
+   npm run dev
+   ```
+
+   打開 [http://localhost:3000](http://localhost:3000)。若 3000 已被另一個網站使用，先停止該網站。
 
 TinyMCE 8 自架使用 GPLv2+ 模式，編輯器資產由 npm 安裝後在本機產生。授權條款見 [TinyMCE 官方說明](https://www.tiny.cloud/docs/tinymce/latest/license-key/)。
 

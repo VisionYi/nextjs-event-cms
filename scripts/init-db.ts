@@ -26,8 +26,9 @@ function prisma(args: string[], url?: string) {
 async function seedDemoAlbum(db: pg.Client) {
   const directory = resolve(process.env.EVENT_PHOTO_UPLOAD_DIR || '.local-media/event-photos');
   const demoPhotos = [
-    ['d0a4ade4-eaef-4ce0-aacc-93e7447daff1', '林間步道', 'public/images/demo-landscape-2.jpg'],
+    ['d0a4ade4-eaef-4ce0-aacc-93e7447daff1', 'test', 'public/images/demo-landscape-2.jpg'],
     ['d0a4ade4-eaef-4ce0-aacc-93e7447daff2', '山谷遠景', 'public/images/demo-landscape-3.jpg'],
+    ['d0a4ade4-eaef-4ce0-aacc-93e7447daff3', '山坡風景', 'public/images/demo-landscape-1.jpg'],
   ] as const;
   const category = 'demo-forest-album';
 
@@ -53,9 +54,11 @@ async function seedDemoAlbum(db: pg.Client) {
       [id, category, id + '.webp', summary],
     );
   }
-  const order = JSON.stringify(demoPhotos.map(([id]) => 'upload:' + id));
+  const order = demoPhotos.map(([id]) => 'upload:' + id);
 
-  await db.query("UPDATE event_details SET album_order=$1,featured_photo_keys=$1 WHERE event_id='forest'", [order]);
+  await db.query("UPDATE event_details SET album_order=$1,featured_photo_keys=$2 WHERE event_id='forest'", [
+    JSON.stringify(order), JSON.stringify(order.slice(0, 2)),
+  ]);
 }
 
 async function main() {
