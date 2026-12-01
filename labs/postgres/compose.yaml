@@ -1,0 +1,19 @@
+name: event-cms-lab-sql
+services:
+  postgres:
+    image: postgres:17.7
+    environment:
+      POSTGRES_USER: memoir_p2
+      POSTGRES_DB: memoir_p2
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in this lab .env}
+    ports:
+      - '127.0.0.1:5443:5432'
+    volumes:
+      - p2_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U memoir_p2 -d memoir_p2']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  p2_pgdata:

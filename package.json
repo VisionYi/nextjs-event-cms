@@ -1,0 +1,80 @@
+{
+  "name": "nextjs-event-cms",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "next build",
+    "start": "node scripts/start.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "PGDATABASE=event_cms_test node --env-file=.env ./node_modules/@playwright/test/cli.js test",
+    "test:service": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/event-writes.integration.ts",
+    "members:add": "node --env-file=.env --conditions=react-server --import tsx scripts/add-members.ts",
+    "test:auth": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/auth.integration.ts",
+    "test:oauth": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/oauth-callback.integration.ts",
+    "test:ports": "node --test tests/integration/port-guard.integration.mjs",
+    "test:cms": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/cms.integration.ts",
+    "test:photos": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/event-photos.integration.ts",
+    "test:featured": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/featured.integration.ts",
+    "test:comments": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/comments.integration.ts"
+  },
+  "dependencies": {
+    "@dnd-kit/helpers": "0.5.3",
+    "@dnd-kit/react": "0.5.3",
+    "@prisma/orm-postgres": "8.0.0-rc.23",
+    "@ramka/react": "0.0.2",
+    "better-auth": "1.7.20",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "dayjs": "1.11.13",
+    "dotenv": "18.0.10",
+    "embla-carousel-react": "8.6.0",
+    "html-react-parser": "6.1.9",
+    "lucide-react": "0.468.0",
+    "next": "16.4.6",
+    "pg": "8.23.1",
+    "radix-ui": "1.8.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "sanitize-html": "2.18.1",
+    "server-only": "0.0.1",
+    "sharp": "0.35.5",
+    "tailwind-merge": "3.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "@tailwindcss/postcss": "4.3.3",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
+    "@types/node": "24.13.3",
+    "@types/pg": "8.20.4",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@types/sanitize-html": "2.16.2",
+    "eslint": "9.39.3",
+    "eslint-config-next": "16.4.6",
+    "jsdom": "26.1.0",
+    "prisma": "8.0.0-rc.33",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "6.0.2",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "better-auth": {
+      "prisma": "$prisma"
+    },
+    "@better-auth/prisma-adapter": {
+      "prisma": "$prisma"
+    }
+  },
+  "engines": {
+    "node": ">=24",
+    "npm": ">=11"
+  }
+}

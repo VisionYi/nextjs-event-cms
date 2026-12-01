@@ -1,0 +1,56 @@
+name: event-cms-lab-api
+services:
+  setup:
+    image: node:24-bookworm-slim
+    profiles: [setup]
+    working_dir: /workspace
+    volumes: ['.:/workspace']
+    command: ['node', 'scripts/setup-env.mjs']
+  postgres:
+    image: postgres:17.7
+    environment:
+      POSTGRES_USER: event_api_owner
+      POSTGRES_DB: event_api
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:-}
+    ports: ['127.0.0.1:5445:5432']
+    volumes: ['event_pgdata:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U event_api_owner -d event_api']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  init:
+    build: { context: ., target: tools }
+    environment:
+      PGHOST: postgres
+      PGPORT: '5432'
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+  api:
+    build: { context: ., target: runtime }
+    ports: ['127.0.0.1:3011:3000']
+    environment:
+      PGHOST: postgres
+      PGPORT: '5432'
+      PGDATABASE: event_api
+      PGUSER: event_api_app
+      PGPASSWORD: ${DB_APP_PASSWORD:-}
+    depends_on:
+      init: { condition: service_completed_successfully }
+  tests:
+    profiles: [test]
+    build: { context: ., target: tools }
+    environment:
+      PGHOST: postgres
+      PGPORT: '5432'
+      PGDATABASE: event_api_test
+      PGUSER: event_api_app
+      PGPASSWORD: ${DB_APP_PASSWORD:-}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-}
+    command: ['sh', '-c', 'npm run typecheck && npm run lint && npm test && node --conditions=react-server --import tsx src/server/tests/db.integration.ts ']
+    depends_on:
+      init: { condition: service_completed_successfully }
+volumes:
+  event_pgdata:

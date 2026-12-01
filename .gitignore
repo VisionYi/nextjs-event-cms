@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env*
+!.env.example
+.local-backups/
+
+/public/tinymce/
+
+.local-media/
+
+.DS_Store

@@ -1,0 +1,47 @@
+/* Figma Memoir Tokens, Light */
+:root {
+  --white: #ffffff;
+  --black: #000000;
+  --gray-50: #f8f9ff;
+  --gray-100: #edf1f6;
+  --gray-200: color-mix(in srgb, var(--primary-400) 8%, var(--gray-50));
+  --gray-300: #c1c7d2;
+  --gray-500: #717781;
+  --gray-700: #414750;
+  --gray-900: #0d1c2f;
+
+  --primary-100: #e1ecff;
+  --primary-400: #1769aa;
+  --primary-500: #005087;
+  --orange-500: #fc9430;
+  --orange-600: #f28213;
+  --success-100: #dceee0;
+  --success-500: #1f6039;
+  --warning-100: #ffdfc2;
+  --warning-500: #ffd23c;
+  --warning-800: #4f2800;
+  --error-100: #ffdad6;
+  --error-200: #fdd1d2;
+  --error-500: #c72c2c;
+  --error-700: #93000a;
+
+  --blue-100: #d4e6ff;
+
+  --control-height: 32px;
+  --control-padding-x: 10px;
+  --control-padding-y: 4px;
+  --textarea-min-height: 96px;
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --radius-large: 24px;
+  --radius-pill: 9999px;
+
+  --container-max: 1280px;
+  --font-body: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, sans-serif;
+
+  --shadow-thumb: 0 1px 3px color-mix(in srgb, var(--black) 20%, transparent);
+  --shadow-hero: 0 12px 28px color-mix(in srgb, var(--gray-900) 15%, transparent);
+  --shadow-card:
+    0 2px 6px color-mix(in srgb, var(--gray-900) 5%, transparent),
+    0 8px 24px color-mix(in srgb, var(--primary-500) 6%, transparent);
+}

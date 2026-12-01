@@ -1,0 +1,202 @@
+// use prisma-8
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+model EventCategories {
+  id String @id
+  name String @unique
+  events Events[]
+
+  @@map("event_categories")
+}
+
+model Events {
+  id           String                 @id(map: "events_pkey")
+  slug         String                 @unique(map: "events_slug_key")
+  code         String
+  title        String
+  eventDate    Date                   @map("event_date")
+  categoryId   String @map("category_id")
+  category     EventCategories @relation(fields: [categoryId], references: [id])
+  location     String
+  excerpt      String
+  published    Boolean
+  featured     Boolean                @default(false)
+  cover        Jsonb
+  updatedAt    DateTime(precision: 6) @default(now()) @map("updated_at")
+  comments Comments[]
+  eventDetails EventDetails?
+  photoCategories EventPhotoCategories[]
+
+  @@index([categoryId, published])
+  @@map("events")
+}
+
+model EventDetails {
+  eventId          String  @id(map: "event_details_pkey") @map("event_id")
+  startTime        Time    @map("start_time")
+  endTime          Time    @map("end_time")
+  participantCount Int     @map("participant_count")
+  articleAuthor    String  @map("article_author")
+  articleHtml      String  @map("article_html")
+  albumOrder       Jsonb?  @map("album_order")
+  featuredPhotoKeys Jsonb? @map("featured_photo_keys")
+  timeline         Jsonb
+  location         Jsonb
+  video            Jsonb
+  youtubeId        String? @map("youtube_id")
+  event            Events  @relation(fields: [eventId], references: [id], map: "event_details_event_id_fkey")
+
+  @@map("event_details")
+}
+
+model AuthUsers {
+  id String @id
+  name String
+  email String @unique
+  emailVerified Boolean @map("email_verified")
+  image String?
+  createdAt DateTime(precision: 6) @map("created_at")
+  updatedAt DateTime(precision: 6) @map("updated_at")
+  accounts AuthAccounts[]
+  sessions AuthSessions[]
+  member Members?
+  @@map("auth_users")
+}
+
+model AuthAccounts {
+  id String @id
+  accountId String @map("account_id")
+  providerId String @map("provider_id")
+  userId String @map("user_id")
+  accessToken String? @map("access_token")
+  refreshToken String? @map("refresh_token")
+  idToken String? @map("id_token")
+  accessTokenExpiresAt DateTime(precision: 6)? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime(precision: 6)? @map("refresh_token_expires_at")
+  scope String?
+  password String?
+  createdAt DateTime(precision: 6) @map("created_at")
+  updatedAt DateTime(precision: 6) @map("updated_at")
+  user AuthUsers @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("auth_accounts")
+}
+
+model AuthSessions {
+  id String @id
+  token String @unique
+  expiresAt DateTime(precision: 6) @map("expires_at")
+  createdAt DateTime(precision: 6) @map("created_at")
+  updatedAt DateTime(precision: 6) @map("updated_at")
+  ipAddress String? @map("ip_address")
+  userAgent String? @map("user_agent")
+  userId String @map("user_id")
+  user AuthUsers @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@map("auth_sessions")
+}
+
+model AuthVerifications {
+  id String @id
+  identifier String
+  value String
+  expiresAt DateTime(precision: 6) @map("expires_at")
+  createdAt DateTime(precision: 6) @map("created_at")
+  updatedAt DateTime(precision: 6) @map("updated_at")
+  @@index([identifier])
+  @@map("auth_verifications")
+}
+
+model Members {
+  nickname String?
+  fullName String? @map("full_name")
+  id String @id
+  email String @unique
+  role String
+  active Boolean @default(true)
+  userId String? @unique @map("user_id")
+  createdAt DateTime(precision: 6) @default(now()) @map("created_at")
+  updatedAt DateTime(precision: 6) @default(now()) @map("updated_at")
+  comments Comments[]
+  likes CommentLikes[]
+  user AuthUsers? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@map("members")
+}
+
+model AdminAuditLogs {
+  id String @id
+  actorId String @map("actor_id")
+  createdAt DateTime(precision: 6) @default(now()) @map("created_at")
+  action String
+  targetType String @map("target_type")
+  targetId String @map("target_id")
+  summary Jsonb
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}
+model AdminLocks {
+  id String @id
+  @@map("admin_locks")
+}
+
+model Comments {
+  id String @id
+  eventId String @map("event_id")
+  authorId String @map("author_id")
+  body String?
+  requestId String @map("request_id")
+  createdAt DateTime(precision: 6) @default(now()) @map("created_at")
+  deletedAt DateTime(precision: 6)? @map("deleted_at")
+  deletedBy String? @map("deleted_by")
+  event Events @relation(fields: [eventId], references: [id])
+  author Members @relation(fields: [authorId], references: [id])
+  likes CommentLikes[]
+  @@unique([authorId, requestId])
+  @@index([eventId, createdAt, id])
+  @@map("comments")
+}
+model CommentLikes {
+  id String @id
+  commentId String @map("comment_id")
+  memberId String @map("member_id")
+  createdAt DateTime(precision: 6) @default(now()) @map("created_at")
+  comment Comments @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  member Members @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  @@unique([commentId, memberId])
+  @@index([memberId])
+  @@map("comment_likes")
+
+}
+
+model EventPhotoCategories {
+  id      String @id
+  eventId String @map("event_id")
+  name    String
+  removedAt DateTime(precision: 6)? @map("removed_at")
+  event   Events @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  photos  EventPhotos[]
+
+  @@unique([eventId, name])
+  @@unique([eventId, id])
+  @@map("event_photo_categories")
+}
+
+model EventPhotos {
+  id         String @id
+  eventId    String @map("event_id")
+  categoryId String @map("category_id")
+  requestId  String @map("request_id")
+  fileKey    String @map("file_key")
+  summary    String
+  width      Int
+  height     Int
+  version    Int @default(1)
+  createdAt  DateTime(precision: 6) @default(now()) @map("created_at")
+  removedAt  DateTime(precision: 6)? @map("removed_at")
+  category   EventPhotoCategories @relation(fields: [eventId, categoryId], references: [eventId, id], onDelete: Cascade)
+
+  @@unique([eventId, requestId])
+  @@index([eventId, removedAt])
+  @@map("event_photos")
+}
