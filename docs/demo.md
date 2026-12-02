@@ -43,8 +43,7 @@ npm run test:e2e
 
 ## 兩個練習
 
-- **PostgreSQL，5443**。在 [SQL lab](../labs/postgres/) 把 `.env.example` 複製成 `.env`，填本機 `DB_PASSWORD`。執行 `docker compose up -d --wait postgres`，再執行 `sh verify.sh`。SQL 包含建表、種子資料、CRUD／JOIN、約束、交易回滾及 `EXPLAIN`。
-- **Next.js Route Handlers，3011／5445**。在 [API lab](../labs/route-handlers/) 執行 `make start`。開啟 [活動列表](http://localhost:3011/api/events) 或 [活動詳情](http://localhost:3011/api/events/forest)。`make test` 檢查已發布查詢、草稿過濾及資料庫帳號的唯讀權限。`make stop` 停止 lab。
+啟動方式和驗證指令集中在 [labs 練習索引](../labs/README.md)。可分別進入 [PostgreSQL 練習](../labs/postgres-sql-practice/README.md)和 [Next.js 活動 API](../labs/nextjs-event-api/README.md)。
 
 ## 面試文章素材
 

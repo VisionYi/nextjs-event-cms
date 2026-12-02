@@ -37,6 +37,8 @@ services:
       PGDATABASE: event_api
       PGUSER: event_api_app
       PGPASSWORD: ${DB_APP_PASSWORD:-}
+      ENABLE_LOCAL_API_WRITES: ${ENABLE_LOCAL_API_WRITES:-false}
+      LOCAL_API_TOKEN: ${LOCAL_API_TOKEN:-}
     depends_on:
       init: { condition: service_completed_successfully }
   tests:
@@ -49,7 +51,7 @@ services:
       PGUSER: event_api_app
       PGPASSWORD: ${DB_APP_PASSWORD:-}
       DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-}
-    command: ['sh', '-c', 'npm run typecheck && npm run lint && npm test && node --conditions=react-server --import tsx src/server/tests/db.integration.ts ']
+    command: ['sh', '-c', 'npm run typecheck && npm run lint && npm test && node --conditions=react-server --import tsx src/server/tests/db.integration.ts && node --conditions=react-server --import tsx src/server/tests/write-guard.integration.ts && node --import tsx src/server/tests/events-api.integration.ts']
     depends_on:
       init: { condition: service_completed_successfully }
 volumes:

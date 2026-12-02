@@ -56,7 +56,7 @@ async function main() {
     );
     REVOKE CREATE ON SCHEMA public FROM PUBLIC;
     GRANT USAGE ON SCHEMA public TO event_api_app;
-    GRANT SELECT ON events, event_details TO event_api_app;`);
+    GRANT SELECT, INSERT, UPDATE, DELETE ON events, event_details TO event_api_app;`);
       // Seed 使用假資料；ON CONFLICT DO NOTHING 保留已存在的列，不會覆寫編輯內容。
       // $1、$2 等是參數位置，值放在陣列中交給 pg，不直接拼接到 SQL。
       for (const event of EVENTS) {
