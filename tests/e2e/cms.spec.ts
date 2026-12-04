@@ -20,7 +20,10 @@ test('補填會員資料、草稿到發布、下架及會員越權', async ({ pa
     const output = testInfo.outputPath('screenshots');
 
     await mkdir(output, { recursive: true });
-    await page.screenshot({ path: `${output}/${name}.png`, fullPage: name !== 'editor' });
+    await page.screenshot({
+      path: `${output}/${name}.png`,
+      fullPage: name !== 'editor' && name !== 'admin-events',
+    });
   }
 
   async function signIn(person?: keyof typeof people) {
@@ -69,6 +72,15 @@ test('補填會員資料、草稿到發布、下架及會員越權', async ({ pa
     await show('editor');
     await page.getByRole('button', { name: '全部儲存成草稿' }).click();
     await expect(page).toHaveURL(new RegExp('/admin/events/' + slug + '/edit$'));
+    if (capture) {
+      await page.goto('/admin/events');
+      const table = page.getByRole('table');
+      const draft = table.getByRole('row').filter({ has: page.getByRole('link', { name: title, exact: true }) });
+
+      await expect(draft.getByRole('cell', { name: '草稿', exact: true })).toBeVisible();
+      await expect(table.getByRole('cell', { name: '已發布', exact: true }).first()).toBeInViewport();
+      await show('admin-events');
+    }
     await signIn();
     expect((await page.goto('/events/' + slug))?.status()).toBe(404);
     await expect(page.getByRole('banner')).toBeVisible();

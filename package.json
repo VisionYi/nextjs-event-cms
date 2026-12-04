@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "predev": "node scripts/copy-tinymce.mjs",
-    "dev": "node scripts/dev.mjs",
+    "dev": "next dev",
     "prebuild": "node scripts/copy-tinymce.mjs",
     "build": "next build",
     "start": "node scripts/start.mjs",
@@ -16,7 +16,6 @@
     "members:add": "node --env-file=.env --conditions=react-server --import tsx scripts/add-members.ts",
     "test:auth": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/auth.integration.ts",
     "test:oauth": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/oauth-callback.integration.ts",
-    "test:ports": "node --test tests/integration/port-guard.integration.mjs",
     "test:cms": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/cms.integration.ts",
     "test:photos": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/event-photos.integration.ts",
     "test:featured": "PGDATABASE=event_cms_test node --env-file=.env --conditions=react-server --import tsx tests/integration/featured.integration.ts",

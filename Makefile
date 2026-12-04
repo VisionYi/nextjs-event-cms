@@ -1,6 +1,5 @@
 .DEFAULT_GOAL := help
 .PHONY: help build start stop status logs console db-env db-up db-init db-stop db-test db-test-init
-export WITH_MEMBERS
 
 ## 顯示可用指令
 help:
@@ -14,11 +13,9 @@ db-env:
 db-up: db-env
 	docker compose up -d --wait postgres
 
-## 建立帳號，同步 contract 並填入示範資料
+## 初始化本機資料庫、同步 contract 並填入示範資料
 db-init: db-up
 	node --env-file=.env --import tsx scripts/init-db.ts
-	node --env-file=.env --conditions=react-server --import tsx scripts/add-members.ts --seed
-	@if [ "$$WITH_MEMBERS" = 1 ]; then npm run members:add; fi
 
 ## 停止 資料庫並保留資料
 db-stop:
@@ -38,7 +35,6 @@ build: db-env
 
 ## 啟動網站
 start: db-env
-	node scripts/check-port.mjs
 	$(MAKE) db-init
 	node --env-file=.env -e "for (const dir of [process.env.COVER_UPLOAD_DIR || '.local-media/covers', process.env.EVENT_PHOTO_UPLOAD_DIR || '.local-media/event-photos']) require('node:fs').mkdirSync(dir, {recursive:true,mode:0o700})"
 	MEMOIR_UID=$$(id -u) MEMOIR_GID=$$(id -g) docker compose --profile web up -d web

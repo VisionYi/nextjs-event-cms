@@ -35,7 +35,7 @@ services:
       - ${COVER_UPLOAD_DIR:-./.local-media/covers}:/var/memoir/covers
       - ${EVENT_PHOTO_UPLOAD_DIR:-./.local-media/event-photos}:/var/memoir/event-photos
     ports:
-      - '[::1]:${PORT:-3000}:3000'
+      - '${PORT:-3000}:3000'
     depends_on:
       postgres:
         condition: service_healthy

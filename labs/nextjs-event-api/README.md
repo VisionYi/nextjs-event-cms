@@ -23,7 +23,9 @@ docker compose --profile test run --rm --build tests
 
 ## Apidog 練習
 
-在 Apidog 建立以下端點，本機環境的 Base URL 設為 `http://localhost:3011`。GET `/api/events` 查清單，GET `/api/events/forest` 查詳情。建立、修改、刪除依序使用 POST `/api/events`、PATCH 和 DELETE `/api/events/{slug}`。
+可在 [Apidog 公開 API 規範](https://y4io27lq0v.apidog.io/) 查閱五個端點、請求欄位和回應範例。要送出請求，先依上方步驟啟動 API，再將 Apidog 本機環境的 Base URL 設為 `http://localhost:3011`。
+
+GET `/api/events` 查清單，GET `/api/events/forest` 查詳情。建立、修改、刪除依序使用 POST `/api/events`、PATCH 和 DELETE `/api/events/{slug}`。
 
 寫入預設關閉，手動開啟後使用 `.env` 中 `LOCAL_API_TOKEN` 設為個人本機 Bearer Token，勿存到共享文件：
 

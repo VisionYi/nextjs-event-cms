@@ -5,31 +5,8 @@ import { assertLocalMemberTarget, parseMemberGroups } from '../src/lib/member-po
 import { addMembers } from '../src/services/members';
 import { getPool } from '../src/prisma/db';
 
-async function seedWhiteList() {
-  const emailGroups = {
-    [ROLES.superAdmin]: process.env.SEED_SUPER_ADMIN_EMAIL?.trim() ?? '',
-    [ROLES.admin]: '',
-    [ROLES.member]: process.env.SEED_MEMBER_EMAIL?.trim() ?? '',
-  };
-
-  if (Object.values(emailGroups).some((input) => input.includes(','))) {
-    throw new Error('每個預設角色請填一個 email');
-  }
-  const members = parseMemberGroups(emailGroups);
-
-  if (!members.length) return;
-  try {
-    const results = await addMembers(members);
-
-    console.log(`預設白名單已核對 ${results.length} 筆。`);
-  } finally {
-    await getPool().end();
-  }
-}
-
 async function main() {
   assertLocalMemberTarget(process.env);
-  if (process.argv.includes('--seed')) return seedWhiteList();
   const reader = createInterface({ input: stdin, output: stdout });
   const lines = reader[Symbol.asyncIterator]();
   let connected = false;
