@@ -195,7 +195,7 @@ export async function importBundle(db: Client, bundle: Awaited<ReturnType<typeof
 
   await db.query('BEGIN');
   try {
-    await db.query("SELECT id FROM public.admin_locks WHERE id='cms' FOR UPDATE");
+    await db.query('SELECT id FROM public.admin_locks WHERE id=\'cms\' FOR UPDATE');
     await db.query(`LOCK TABLE ${tables.map((table) => 'public.' + table).join(',')} IN SHARE ROW EXCLUSIVE MODE`);
     const { rows: [state] } = await db.query(`SELECT (${tables.map((table) =>
       `EXISTS (SELECT 1 FROM public.${table})`).join(' OR ')}) AS occupied`);

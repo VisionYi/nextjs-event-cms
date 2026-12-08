@@ -1,7 +1,10 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import pg from 'pg';
+import sharp from 'sharp';
+import { addAlbumFixture, removeAlbumFixtureFiles } from './fixtures/album';
 
 const capture = process.env.CAPTURE_PORTFOLIO === '1';
 
@@ -14,6 +17,15 @@ test('補填會員資料、草稿到發布、下架及會員越權', async ({ pa
   const slug = 'riverwalk-' + randomUUID().slice(0, 8);
   const title = '河畔漫遊與自然觀察';
   const people = { admin: randomUUID(), member: randomUUID() };
+  const coverId = randomUUID() + '.webp';
+  const coverUrl = '/media/covers/' + coverId;
+  const coverFile = resolve('.local-media/e2e-covers', coverId);
+  const photos: string[] = [];
+
+  async function expectMediaStatus(status: number) {
+    expect((await page.request.get(coverUrl)).status()).toBe(status);
+    expect((await page.request.get('/media/event-photos/' + photos[0])).status()).toBe(status);
+  }
 
   async function show(name: string) {
     if (!capture) return;
@@ -43,7 +55,7 @@ test('補填會員資料、草稿到發布、下架及會員越權', async ({ pa
       await db.query('INSERT INTO members(id,email,role,user_id,full_name,nickname) VALUES($1,$2,$3,$1,$4,$5)',
         [id, `${kind}-${id}@example.test`, kind === 'admin' ? 'SUPER_ADMIN' : 'MEMBER',
           kind === 'member' ? '活動會員' : null, kind === 'member' ? '會員甲' : null]);
-      await db.query("INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$1,$1,now(),now(),now()+interval '1 hour')", [id]);
+      await db.query('INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$1,$1,now(),now(),now()+interval \'1 hour\')', [id]);
     }
     await page.goto('/');
     await show('home');
@@ -72,6 +84,16 @@ test('補填會員資料、草稿到發布、下架及會員越權', async ({ pa
     await show('editor');
     await page.getByRole('button', { name: '全部儲存成草稿' }).click();
     await expect(page).toHaveURL(new RegExp('/admin/events/' + slug + '/edit$'));
+    const cover = await sharp('public/images/demo-landscape-1.jpg').resize({ width: 320 }).webp().toBuffer({ resolveWithObject: true });
+    const { rows: [draftEvent] } = await db.query<{ id: string }>(
+      'UPDATE events SET cover=$1 WHERE slug=$2 RETURNING id',
+      [JSON.stringify({ src: coverUrl, alt: '河畔活動封面', width: cover.info.width, height: cover.info.height }), slug],
+    );
+
+    await mkdir(resolve('.local-media/e2e-covers'), { recursive: true });
+    await writeFile(coverFile, cover.data, { flag: 'wx' });
+    photos.push(await addAlbumFixture(db, draftEvent.id, '自然風景', '草稿照片'));
+    await expectMediaStatus(200);
     if (capture) {
       await page.goto('/admin/events');
       const table = page.getByRole('table');
@@ -83,6 +105,7 @@ test('補填會員資料、草稿到發布、下架及會員越權', async ({ pa
     }
     await signIn();
     expect((await page.goto('/events/' + slug))?.status()).toBe(404);
+    await expectMediaStatus(404);
     await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();
     await show('not-found');
@@ -93,6 +116,7 @@ test('補填會員資料、草稿到發布、下架及會員越權', async ({ pa
     await show('draft');
     await signIn();
     expect((await page.goto('/events/' + slug))?.status()).toBe(200);
+    await expectMediaStatus(200);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await expect(page.getByRole('article', { name: '活動專題紀實' })).toContainText('河畔步道');
     await expect(page.getByRole('article', { name: '活動專題紀實' })).not.toContainText('活動編輯');
@@ -111,6 +135,7 @@ test('補填會員資料、草稿到發布、下架及會員越權', async ({ pa
     await expect(page.getByRole('group', { name: '頁首活動操作' }).getByRole('button', { name: '活動發布' })).toBeVisible();
     await signIn();
     expect((await page.goto('/events/' + slug))?.status()).toBe(404);
+    await expectMediaStatus(404);
     await show('unpublished');
   } finally {
     await db.query('DELETE FROM admin_audit_logs WHERE actor_id=ANY($1::text[])', [Object.values(people)]);
@@ -119,5 +144,7 @@ test('補填會員資料、草稿到發布、下架及會員越權', async ({ pa
     await db.query('DELETE FROM members WHERE id=ANY($1::text[])', [Object.values(people)]);
     await db.query('DELETE FROM auth_users WHERE id=ANY($1::text[])', [Object.values(people)]);
     await db.end();
+    await rm(coverFile, { force: true });
+    await removeAlbumFixtureFiles(photos);
   }
 });

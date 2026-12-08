@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
     "admin_audit_logs": {
       "model": "AdminAuditLogs",
@@ -185,7 +185,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -202,7 +202,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -247,7 +247,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -264,7 +264,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -348,7 +348,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -358,7 +358,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -389,7 +389,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -465,7 +465,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -510,7 +510,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               }
@@ -599,7 +599,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -609,7 +609,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -633,7 +633,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -1784,7 +1784,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "account_id": {
@@ -1797,7 +1797,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "id": {
@@ -1830,7 +1830,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "scope": {
@@ -1843,7 +1843,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "user_id": {
@@ -1905,7 +1905,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "expires_at": {
@@ -1913,7 +1913,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "id": {
@@ -1936,7 +1936,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "user_agent": {
@@ -2002,7 +2002,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "email": {
@@ -2035,7 +2035,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 }
               },
@@ -2061,7 +2061,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "expires_at": {
@@ -2069,7 +2069,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "id": {
@@ -2087,7 +2087,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 6
+                    "precision": 3
                   }
                 },
                 "value": {
@@ -2274,25 +2274,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "comments_event_id_idx_a0568112"
-                  },
-                  "source": {
-                    "columns": [
-                      "event_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "comments"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "events"
-                  }
-                },
-                {
-                  "index": {
                     "name": "comments_author_id_idx_f3862461"
                   },
                   "source": {
@@ -2308,6 +2289,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "members"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "comments_event_id_idx_a0568112"
+                  },
+                  "source": {
+                    "columns": [
+                      "event_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "comments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "events"
                   }
                 }
               ],
@@ -2542,13 +2542,13 @@
                 {
                   "columns": [
                     "event_id",
-                    "name"
+                    "id"
                   ]
                 },
                 {
                   "columns": [
                     "event_id",
-                    "id"
+                    "name"
                   ]
                 }
               ]
@@ -2927,36 +2927,30 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f1dc4031a8a13d38717907d01a3456416ed1fd3dda8d4522bad0b4a9742ec0ea"
+    "storageHash": "533361f08360826f123b9aaa7ea7e25bdc38c208699890f0f78ae2d3b26ab33a"
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

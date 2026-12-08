@@ -35,7 +35,7 @@ test('會員 Navbar、頭像替代、即時降權與登出撤銷', async ({ page
   try {
     await client.query('INSERT INTO auth_users(id,name,email,email_verified,image,created_at,updated_at) VALUES($1,$2,$3,true,$4,now(),now())', [id, '測試會員', `${id}@example.test`, 'https://evil.test/image']);
     await client.query('INSERT INTO members(id,email,role,active,user_id,full_name,nickname) VALUES($1,$2,$3,true,$1,$1,$4)', [id, `${id}@example.test`, ROLES.superAdmin, '測試會員']);
-    await client.query("INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$2,$1,now(),now(),now()+interval '1 day')", [id, token]);
+    await client.query('INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$2,$1,now(),now(),now()+interval \'1 day\')', [id, token]);
     await context.addCookies([{ name: 'better-auth.session_token', value: `${token}.${signature}`, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
     await client.query('UPDATE members SET nickname=NULL WHERE id=$1', [id]);
     await page.goto('/admin/events');

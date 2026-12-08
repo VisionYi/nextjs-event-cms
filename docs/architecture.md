@@ -9,8 +9,10 @@ flowchart LR
   Action --> Service
   Route --> Auth["Better Auth"]
   Route --> Service
-  Service --> PG[("PostgreSQL")]
-  Auth --> PG
+  Service --> Prisma["Prisma 8 client"]
+  Auth -->|Prisma adapter| Prisma
+  Prisma --> Pool["共用 pg.Pool"]
+  Pool --> PG[("PostgreSQL")]
   Service --> Media[("本機媒體")]
 ```
 
@@ -25,6 +27,12 @@ flowchart LR
 | `src/prisma/` | Prisma contract、產生檔、共用 PostgreSQL 連線池。 |
 | `scripts/`、`tests/` | 本機初始化及合成資料，隔離的資料庫整合測試和 Playwright。 |
 | `labs/` | 可獨立執行的 PostgreSQL 與 Next.js Route Handler 練習。 |
+
+## 資料庫查詢與初始化
+
+- 單表寫入和模型關聯查詢用 `db.orm`。首頁影片和公開照片用 `db.sql` 組跨表查詢。列表、批次彙總和留言 CTE 用參數化的 `db.raw.sql`。同日活動以 PostgreSQL 的 `COLLATE "C"` 依 ID 排序，讓分頁游標可接續。
+- PostgreSQL runtime 和 Better Auth adapter 使用 Prisma 8 RC.28，CLI 使用 RC.41，Better Auth 使用 1.7.30。服務與登入共用一個 Prisma client 及連線池。
+- `make db-init` 依本專案的 contract 預覽並建立 PostgreSQL 17 結構。Auth 四表的日期欄位使用毫秒精度，執行角色可讀取 `prisma.signatures`。本機以全新 `prisma8_pgdata` volume 開始，舊 volume 可搭配舊版程式回查。
 
 ## 怎麼確保資料一致
 

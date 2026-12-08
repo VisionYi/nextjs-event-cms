@@ -13,7 +13,7 @@ const testOnly = process.argv.includes('--test-only');
 const database = testOnly ? 'event_cms_test' : 'event_cms_dev';
 
 function prisma(args: string[], url?: string) {
-  const result = spawnSync('./node_modules/.bin/prisma', args, {
+  const result = spawnSync(process.execPath, ['./node_modules/prisma8-cli/dist/prisma.js', ...args], {
     env: { ...process.env, ...(url ? { SCHEMA_DATABASE_URL: url } : {}), DO_NOT_TRACK: '1' },
     encoding: 'utf8',
   });
@@ -33,7 +33,7 @@ async function seedDemoAlbum(db: pg.Client) {
   const category = 'demo-forest-album';
 
   await mkdir(directory, { recursive: true, mode: 0o700 });
-  await db.query("INSERT INTO event_photo_categories (id,event_id,name) VALUES ($1,'forest','自然風景')", [category]);
+  await db.query('INSERT INTO event_photo_categories (id,event_id,name) VALUES ($1,\'forest\',\'自然風景\')', [category]);
   for (const [id, summary, source] of demoPhotos) {
     const [large, thumbnail] = await Promise.all([
       sharp(source).webp().toBuffer(),
@@ -50,13 +50,13 @@ async function seedDemoAlbum(db: pg.Client) {
       }
     }
     await db.query(
-      "INSERT INTO event_photos (id,event_id,category_id,request_id,file_key,summary,width,height) VALUES ($1,'forest',$2,$1,$3,$4,960,540)",
+      'INSERT INTO event_photos (id,event_id,category_id,request_id,file_key,summary,width,height) VALUES ($1,\'forest\',$2,$1,$3,$4,960,540)',
       [id, category, id + '.webp', summary],
     );
   }
   const order = demoPhotos.map(([id]) => 'upload:' + id);
 
-  await db.query("UPDATE event_details SET album_order=$1,featured_photo_keys=$2 WHERE event_id='forest'", [
+  await db.query('UPDATE event_details SET album_order=$1,featured_photo_keys=$2 WHERE event_id=\'forest\'', [
     JSON.stringify(order), JSON.stringify(order.slice(0, 2)),
   ]);
 }
@@ -73,13 +73,13 @@ async function main() {
 
   await admin.connect();
   try {
-    const role = await admin.query("SELECT 1 FROM pg_roles WHERE rolname='memoir_app'");
+    const role = await admin.query('SELECT 1 FROM pg_roles WHERE rolname=\'memoir_app\'');
 
     if (!role.rowCount) {
-      const literal = appPassword.replaceAll("'", "''");
+      const literal = appPassword.replaceAll('\'', '\'\'');
 
       await admin.query(`CREATE ROLE memoir_app LOGIN PASSWORD '${literal}' NOSUPERUSER NOCREATEDB NOCREATEROLE`);
-      await admin.query("ALTER ROLE memoir_app SET statement_timeout='3s'");
+      await admin.query('ALTER ROLE memoir_app SET statement_timeout=\'3s\'');
     }
     const exists = await admin.query('SELECT 1 FROM pg_database WHERE datname=$1', [database]);
 
@@ -98,7 +98,8 @@ async function main() {
 
   await owner.connect();
   try {
-    await owner.query("INSERT INTO admin_locks(id) VALUES ('cms') ON CONFLICT DO NOTHING");
+    await owner.query('GRANT USAGE ON SCHEMA prisma TO memoir_app; GRANT SELECT ON prisma.signatures TO memoir_app');
+    await owner.query('INSERT INTO admin_locks(id) VALUES (\'cms\') ON CONFLICT DO NOTHING');
     await owner.query('GRANT SELECT, UPDATE ON admin_locks TO memoir_app; REVOKE ALL ON admin_audit_logs FROM memoir_app; GRANT SELECT, INSERT ON admin_audit_logs TO memoir_app');
     await owner.query(`REVOKE CREATE ON SCHEMA public FROM PUBLIC;
       ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT, INSERT, UPDATE, DELETE ON TABLES FROM memoir_app;
@@ -119,7 +120,7 @@ async function main() {
   await client.connect();
   try {
     await client.query('BEGIN');
-    await client.query("SELECT id FROM admin_locks WHERE id='cms' FOR UPDATE");
+    await client.query('SELECT id FROM admin_locks WHERE id=\'cms\' FOR UPDATE');
     const { rows: [state] } = await client.query('SELECT EXISTS (SELECT FROM events) AS seeded');
 
     if (state.seeded) {

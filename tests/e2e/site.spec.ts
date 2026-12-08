@@ -101,10 +101,10 @@ test('無 class 的文章標籤套用公開版型，表格在手機可橫向捲�
   const db = new pg.Client();
 
   await db.connect();
-  const old = await db.query("SELECT article_html FROM event_details WHERE event_id='forest'");
+  const old = await db.query('SELECT article_html FROM event_details WHERE event_id=\'forest\'');
 
   try {
-    await db.query("UPDATE event_details SET article_html=$1 WHERE event_id='forest'", [
+    await db.query('UPDATE event_details SET article_html=$1 WHERE event_id=\'forest\'', [
       '<h3>新文章標題</h3><p>新文章段落 <mark>重點</mark></p><blockquote><p>新文章引用</p></blockquote>' +
       '<ul><li>清單</li></ul><figure><img src="/images/demo-landscape-3.jpg" alt="野餐" width="512" height="279"><figcaption>圖說</figcaption></figure>' +
       '<table><caption>活動整理</caption><thead><tr><th scope="col">名稱</th></tr></thead><tbody><tr><td>森林活動</td></tr></tbody></table>',
@@ -125,7 +125,7 @@ test('無 class 的文章標籤套用公開版型，表格在手機可橫向捲�
     expect(await scroll.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally {
-    await db.query("UPDATE event_details SET article_html=$1 WHERE event_id='forest'", [old.rows[0].article_html]);
+    await db.query('UPDATE event_details SET article_html=$1 WHERE event_id=\'forest\'', [old.rows[0].article_html]);
     await db.end();
   }
 });
@@ -135,7 +135,7 @@ test('重新載入活動時讀取最新資料並重置暫存篩選', async ({ pa
   const db = new pg.Client();
 
   await db.connect();
-  const old = await db.query("SELECT title FROM events WHERE id='forest'");
+  const old = await db.query('SELECT title FROM events WHERE id=\'forest\'');
 
   try {
     await page.goto('/');
@@ -143,12 +143,12 @@ test('重新載入活動時讀取最新資料並重置暫存篩選', async ({ pa
 
     await search.fill('森林');
     await expect(page.getByText('顯示 1 場活動')).toBeVisible();
-    await db.query("UPDATE events SET title=$1 WHERE id='forest'", ['森林測試更新']);
+    await db.query('UPDATE events SET title=$1 WHERE id=\'forest\'', ['森林測試更新']);
     await page.reload();
     await expect(page.getByRole('link', { name: /森林測試更新/ }).last()).toBeVisible();
     await expect(search).toHaveValue('');
   } finally {
-    await db.query("UPDATE events SET title=$1 WHERE id='forest'", [old.rows[0].title]);
+    await db.query('UPDATE events SET title=$1 WHERE id=\'forest\'', [old.rows[0].title]);
     await db.end();
   }
 });
@@ -158,16 +158,16 @@ test('手動重新整理遇到活動載入失敗時顯示提示', async ({ page 
   const db = new pg.Client();
 
   await db.connect();
-  const old = await db.query("SELECT cover FROM events WHERE id='forest'");
+  const old = await db.query('SELECT cover FROM events WHERE id=\'forest\'');
 
   try {
     await page.goto('/');
     await expect(page.locator('a[href="/events/forest"]').last()).toBeVisible();
-    await db.query("UPDATE events SET cover=$1 WHERE id='forest'", [JSON.stringify({})]);
+    await db.query('UPDATE events SET cover=$1 WHERE id=\'forest\'', [JSON.stringify({})]);
     await page.reload();
     await expect(page.getByText('活動載入失敗，請重新整理頁面。')).toBeVisible();
   } finally {
-    await db.query("UPDATE events SET cover=$1 WHERE id='forest'", [JSON.stringify(old.rows[0].cover)]);
+    await db.query('UPDATE events SET cover=$1 WHERE id=\'forest\'', [JSON.stringify(old.rows[0].cover)]);
     await db.end();
   }
 });
@@ -190,7 +190,7 @@ test('活動使用摘要，活動負責人與區塊標題同列', async ({ page 
 
   await client.connect();
   try {
-    const { rows } = await client.query("SELECT excerpt,article_author FROM events e JOIN event_details d ON d.event_id=e.id WHERE e.slug='forest'");
+    const { rows } = await client.query('SELECT excerpt,article_author FROM events e JOIN event_details d ON d.event_id=e.id WHERE e.slug=\'forest\'');
 
     await page.goto('/events/forest');
     await expect(page.locator('.event-hero__subtitle')).toHaveText(rows[0].excerpt);

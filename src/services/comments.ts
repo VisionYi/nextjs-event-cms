@@ -1,7 +1,7 @@
 import 'server-only';
 import { ROLES, ACTION_CODES, AUDIT_ACTIONS, AUDIT_TARGETS } from '@/lib/constants';
 import { randomUUID } from 'node:crypto';
-import { getDb, getPool } from '@/prisma/db';
+import { getDb } from '@/prisma/db';
 import { hasRole } from '@/lib/member-policy';
 import {
   createCommentSchema,
@@ -126,21 +126,21 @@ export async function getCommentPage(
   requested: number,
   actor: CommentActor | null,
 ): Promise<CommentPage> {
-  const pool = getPool();
+  const db = getDb();
   const requestedPage = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, 1_000_000) : 1;
   // Keep totals and rows in one snapshot. Resolve names and likes only for the selected page.
-  const result = await pool.query(
+  const [row] = await db.query(db.raw.sql
     `WITH visible AS NOT MATERIALIZED (
       SELECT c.id, c.author_id, c.body, c.created_at
       FROM comments c JOIN events e ON e.id = c.event_id
-      WHERE c.event_id = $1 AND e.published AND c.deleted_at IS NULL
+      WHERE c.event_id = ${eventId} AND e.published AND c.deleted_at IS NULL
     ), bounds AS (
       SELECT count(*)::int AS total, GREATEST(1, ceil(count(*) / 20.0)::int) AS pages
       FROM visible
     ), page_rows AS (
       SELECT * FROM visible
       ORDER BY created_at DESC, id DESC
-      LIMIT 20 OFFSET (SELECT (LEAST($3::int, pages) - 1) * 20 FROM bounds)
+      LIMIT 20 OFFSET (SELECT (LEAST(${requestedPage}::int, pages) - 1) * 20 FROM bounds)
     ), display_rows AS (
       SELECT p.*, COALESCE(
         NULLIF(regexp_replace(m.nickname, '^[[:space:]]+|[[:space:]]+$', '', 'g'), ''),
@@ -151,16 +151,15 @@ export async function getCommentPage(
       LEFT JOIN members m ON m.id = p.author_id
       LEFT JOIN auth_users u ON u.id = m.user_id
       CROSS JOIN LATERAL (
-        SELECT count(*)::int AS likes, COALESCE(bool_or(l.member_id = $2), false) AS liked
+        SELECT count(*)::int AS likes, COALESCE(bool_or(l.member_id = NULLIF(${actor?.id ?? ''}, '')), false) AS liked
         FROM comment_likes l WHERE l.comment_id = p.id
       ) reactions
     )
     SELECT total, pages, COALESCE((
       SELECT jsonb_agg(d ORDER BY d.created_at DESC, d.id DESC) FROM display_rows d
-    ), '[]'::jsonb) AS rows FROM bounds`,
-    [eventId, actor?.id ?? null, requestedPage],
-  );
-  const row = result.rows[0];
+    ), '[]'::jsonb) AS rows FROM bounds`
+    .returnsRow({ total: 'pg/int4@1', pages: 'pg/int4@1', rows: 'pg/jsonb@1' }).build());
+
   const page = Math.min(requestedPage, row.pages);
 
   return {

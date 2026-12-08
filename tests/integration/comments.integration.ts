@@ -46,9 +46,9 @@ async function main() {
       'INSERT INTO events(id,slug,code,title,event_date,category_id,location,excerpt,published,cover) SELECT $1,$1,code,title,event_date,category_id,location,excerpt,true,cover FROM events LIMIT 1',
       [event],
     );
-    await pool.query("INSERT INTO auth_users(id,name,email,email_verified,created_at,updated_at) VALUES($1,'Google 名稱',$2,true,now(),now())",
+    await pool.query('INSERT INTO auth_users(id,name,email,email_verified,created_at,updated_at) VALUES($1,\'Google 名稱\',$2,true,now(),now())',
       [a, a + '@example.test']);
-    await pool.query("UPDATE members SET user_id=$1,nickname='留言暱稱',full_name='報名姓名' WHERE id=$1", [a]);
+    await pool.query('UPDATE members SET user_id=$1,nickname=\'留言暱稱\',full_name=\'報名姓名\' WHERE id=$1', [a]);
     const requestId = randomUUID();
     const input = {
       eventId: event,
@@ -78,9 +78,9 @@ async function main() {
 
     assert.equal(publicData.comments[0].author, '留言暱稱');
     assert.equal(publicData.comments[0].likes, 2);
-    await pool.query("UPDATE members SET nickname='  ' WHERE id=$1", [a]);
+    await pool.query('UPDATE members SET nickname=\'  \' WHERE id=$1', [a]);
     assert.equal((await getCommentPage(event, 1, null)).comments[0].author, 'Google 名稱');
-    await pool.query("UPDATE auth_users SET name='  ' WHERE id=$1", [a]);
+    await pool.query('UPDATE auth_users SET name=\'  \' WHERE id=$1', [a]);
     assert.equal((await getCommentPage(event, 1, null)).comments[0].author, '會員');
     assert.equal(publicData.comments[0].likedByMe, false);
     assert.equal(publicData.comments[0].canDelete, false);
@@ -118,7 +118,7 @@ async function main() {
       admin,
     ]);
     await owner.query(
-      "CREATE OR REPLACE FUNCTION p7_test_audit_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.action='COMMENT_REMOVE' THEN RAISE EXCEPTION 'isolated audit failure'; END IF; RETURN NEW; END $$; CREATE TRIGGER p7_test_audit_failure BEFORE INSERT ON admin_audit_logs FOR EACH ROW EXECUTE FUNCTION p7_test_audit_failure()",
+      'CREATE OR REPLACE FUNCTION p7_test_audit_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.action=\'COMMENT_REMOVE\' THEN RAISE EXCEPTION \'isolated audit failure\'; END IF; RETURN NEW; END $$; CREATE TRIGGER p7_test_audit_failure BEFORE INSERT ON admin_audit_logs FOR EACH ROW EXECUTE FUNCTION p7_test_audit_failure()',
     );
     try {
       await assert.rejects(

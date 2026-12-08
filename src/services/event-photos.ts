@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import type { z } from 'zod';
-import { getDb, getPool } from '@/prisma/db';
+import { getDb } from '@/prisma/db';
 import { ACTION_CODES, AUDIT_ACTIONS, AUDIT_TARGETS, ROLES } from '@/lib/constants';
 import { COVER_MAX_BYTES } from '@/lib/local-cover';
 import { albumPhotoKey, DEFAULT_PHOTO_CATEGORIES, removePhotoCategorySchema, orderAlbumPhotos, reorderAlbumSchema, EVENT_PHOTO_LIMIT, editPhotoSchema, photoVersionSchema, uploadPhotoSchema, featuredAlbumKeys, featurePhotoSchema, FEATURED_PHOTO_LIMIT, type StoredEventPhoto } from '@/contracts/event-photos';
@@ -244,12 +244,15 @@ export async function removeEventPhoto(actorId: string, raw: z.input<typeof phot
 }
 
 export async function readEventPhoto(id: string, thumbnail = false, canReadDraft?: () => Promise<boolean>) {
-  const { rows: [photo] } = await getPool().query<{ file_key: string; published: boolean }>(
-    'SELECT p.file_key, e.published FROM event_photos p JOIN events e ON e.id = p.event_id WHERE p.id = $1 AND p.removed_at IS NULL',
-    [id],
-  );
+  const db = getDb();
+  const { event_photos, events } = db.sql.public;
+  const [photo] = await db.query(event_photos.as('photo')
+    .innerJoin(events.as('event'), (f, ops) => ops.eq(f.photo.event_id, f.event.id))
+    .select((f) => ({ fileKey: f.photo.file_key, published: f.event.published }))
+    .where((f, ops) => ops.and(ops.eq(f.photo.id, id), ops.raw`${f.photo.removed_at} IS NULL`.returns('pg/bool@1')))
+    .build());
 
   if (!photo || (!photo.published && !(await canReadDraft?.()))) return null;
 
-  return readPhotoVariant(photo.file_key, thumbnail);
+  return readPhotoVariant(photo.fileKey, thumbnail);
 }

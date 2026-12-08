@@ -32,7 +32,7 @@ async function main() {
     b = prefix + 'b';
 
   await p.query(
-    "INSERT INTO members(id,email,role,active,full_name,nickname) VALUES($1,$2,$3,true,'管理員姓名','管理員暱稱')",
+    'INSERT INTO members(id,email,role,active,full_name,nickname) VALUES($1,$2,$3,true,\'管理員姓名\',\'管理員暱稱\')',
     [a, a + '@example.test', ROLES.superAdmin],
   );
   const category = '桌遊愛好 ' + prefix;
@@ -183,7 +183,7 @@ async function main() {
       ...originalMedia, youtube_id: null, timeline: [],
     });
     const log = (await p.query(
-      "SELECT summary FROM admin_audit_logs WHERE target_id=$1 AND summary ? 'timeline'",
+      'SELECT summary FROM admin_audit_logs WHERE target_id=$1 AND summary ? \'timeline\'',
       [row.id],
     )).rows[0].summary;
 
@@ -243,7 +243,7 @@ async function main() {
     // Isolate the last-super-admin scenario by disabling other test super admins, restoring them afterwards.
     const others = (
       await p.query(
-        "SELECT id FROM members WHERE role='SUPER_ADMIN' AND active=true AND id<>$1",
+        'SELECT id FROM members WHERE role=\'SUPER_ADMIN\' AND active=true AND id<>$1',
         [a],
       )
     ).rows.map((r) => r.id);

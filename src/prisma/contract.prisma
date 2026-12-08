@@ -55,8 +55,8 @@ model AuthUsers {
   email String @unique
   emailVerified Boolean @map("email_verified")
   image String?
-  createdAt DateTime(precision: 6) @map("created_at")
-  updatedAt DateTime(precision: 6) @map("updated_at")
+  createdAt DateTime(precision: 3) @map("created_at")
+  updatedAt DateTime(precision: 3) @map("updated_at")
   accounts AuthAccounts[]
   sessions AuthSessions[]
   member Members?
@@ -71,12 +71,12 @@ model AuthAccounts {
   accessToken String? @map("access_token")
   refreshToken String? @map("refresh_token")
   idToken String? @map("id_token")
-  accessTokenExpiresAt DateTime(precision: 6)? @map("access_token_expires_at")
-  refreshTokenExpiresAt DateTime(precision: 6)? @map("refresh_token_expires_at")
+  accessTokenExpiresAt DateTime(precision: 3)? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime(precision: 3)? @map("refresh_token_expires_at")
   scope String?
   password String?
-  createdAt DateTime(precision: 6) @map("created_at")
-  updatedAt DateTime(precision: 6) @map("updated_at")
+  createdAt DateTime(precision: 3) @map("created_at")
+  updatedAt DateTime(precision: 3) @map("updated_at")
   user AuthUsers @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([providerId, accountId])
   @@index([userId])
@@ -86,9 +86,9 @@ model AuthAccounts {
 model AuthSessions {
   id String @id
   token String @unique
-  expiresAt DateTime(precision: 6) @map("expires_at")
-  createdAt DateTime(precision: 6) @map("created_at")
-  updatedAt DateTime(precision: 6) @map("updated_at")
+  expiresAt DateTime(precision: 3) @map("expires_at")
+  createdAt DateTime(precision: 3) @map("created_at")
+  updatedAt DateTime(precision: 3) @map("updated_at")
   ipAddress String? @map("ip_address")
   userAgent String? @map("user_agent")
   userId String @map("user_id")
@@ -101,9 +101,9 @@ model AuthVerifications {
   id String @id
   identifier String
   value String
-  expiresAt DateTime(precision: 6) @map("expires_at")
-  createdAt DateTime(precision: 6) @map("created_at")
-  updatedAt DateTime(precision: 6) @map("updated_at")
+  expiresAt DateTime(precision: 3) @map("expires_at")
+  createdAt DateTime(precision: 3) @map("created_at")
+  updatedAt DateTime(precision: 3) @map("updated_at")
   @@index([identifier])
   @@map("auth_verifications")
 }

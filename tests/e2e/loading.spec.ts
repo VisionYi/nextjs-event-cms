@@ -59,9 +59,9 @@ test('管理與會員後台首次全畫面載入，區內換頁保留導覽', as
 
   await owner.connect();
   try {
-    await owner.query("INSERT INTO auth_users(id,name,email,email_verified,created_at,updated_at) VALUES($1,'後台測試',$2,true,now(),now())", [id, email]);
-    await owner.query("INSERT INTO members(id,email,role,user_id,full_name,nickname) VALUES($1,$2,'SUPER_ADMIN',$1,$1,'後台測試')", [id, email]);
-    await owner.query("INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$2,$1,now(),now(),now()+interval '1 day')", [id, token]);
+    await owner.query('INSERT INTO auth_users(id,name,email,email_verified,created_at,updated_at) VALUES($1,\'後台測試\',$2,true,now(),now())', [id, email]);
+    await owner.query('INSERT INTO members(id,email,role,user_id,full_name,nickname) VALUES($1,$2,\'SUPER_ADMIN\',$1,$1,\'後台測試\')', [id, email]);
+    await owner.query('INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$2,$1,now(),now(),now()+interval \'1 day\')', [id, token]);
     await context.addCookies([{ name: 'better-auth.session_token', value: `${token}.${signature}`, domain: 'localhost', path: '/' }]);
 
     for (const [home, target, nav, link, table, homeHeading] of [

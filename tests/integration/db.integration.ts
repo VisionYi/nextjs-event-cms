@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import pg from 'pg';
 import { getPool } from '@/prisma/db';
-import { publicActivityPage } from '@/services/activity-list';
+import { adminActivityPage, publicActivityPage } from '@/services/activity-list';
 import { emptyActivityFilters } from '@/lib/activity-list';
 import { getEvent, getHomeContent } from '@/services/events';
 
@@ -15,7 +15,7 @@ async function main() {
   const pool = getPool();
 
   try {
-    const obsolete = await pool.query("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='event_details' AND column_name IN ('story','article_title','photos')");
+    const obsolete = await pool.query('SELECT column_name FROM information_schema.columns WHERE table_schema=\'public\' AND table_name=\'event_details\' AND column_name IN (\'story\',\'article_title\',\'photos\')');
 
     assert.equal(obsolete.rowCount, 0);
     const detail = await getEvent('forest');
@@ -29,7 +29,7 @@ async function main() {
 
     assert.equal(events.length, 6);
     assert.equal((await getEvent('forest'))?.date, '2026-10-03');
-    assert.equal(await getEvent("forest' OR true --"), null);
+    assert.equal(await getEvent('forest\' OR true --'), null);
     assert.equal(await getEvent('not-real'), null);
     assert.equal((await getEvent('forest'))?.content.video.youtubeId, undefined);
     assert.equal((await getEvent('forest'))?.startTime, '08:30');
@@ -37,14 +37,29 @@ async function main() {
     assert.equal((await getEvent('forest'))?.date, '2026-10-03');
     process.env.TZ = 'Asia/Taipei';
     assert.equal((await getEvent('forest'))?.date, '2026-10-03');
+    const { rows: [exhibit] } = await pool.query<{ date: string }>(
+      'SELECT event_date::text AS date FROM events WHERE id=$1', ['community-exhibit'],
+    );
+
+    await pool.query('UPDATE events SET event_date=(SELECT event_date FROM events WHERE id=$1) WHERE id=$2', ['seminar', 'community-exhibit']);
+    try {
+      const now = new Date().toISOString();
+      const first = await publicActivityPage(emptyActivityFilters, now);
+
+      assert.deepEqual(first.next, { value: '2026-05-16', id: 'community-exhibit' });
+      assert.deepEqual((await publicActivityPage(emptyActivityFilters, now, first.next!)).rows.map(({ id }) => id), ['seminar']);
+      assert.deepEqual((await adminActivityPage(emptyActivityFilters, now)).rows.slice(-2).map(({ id }) => id), ['community-exhibit', 'seminar']);
+    } finally {
+      await pool.query('UPDATE events SET event_date=$1 WHERE id=$2', [exhibit.date, 'community-exhibit']);
+    }
     const original = await pool.query<{ id: string; published: boolean }>('SELECT id,published FROM events');
     const forestPublished = original.rows.find((row) => row.id === 'forest')!.published;
 
-    await pool.query("UPDATE events SET published = false WHERE id = 'forest'");
+    await pool.query('UPDATE events SET published = false WHERE id = \'forest\'');
     try {
       assert.equal(await getEvent('forest'), null);
     } finally {
-      await pool.query("UPDATE events SET published = $1 WHERE id = 'forest'", [forestPublished]);
+      await pool.query('UPDATE events SET published = $1 WHERE id = \'forest\'', [forestPublished]);
     }
     await pool.query('UPDATE events SET published = false');
     try {

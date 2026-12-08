@@ -20,11 +20,11 @@ test('跨年活動、伺服器查詢與分批、管理清單與返回條件', as
 
   await db.connect();
   try {
-    await db.query("INSERT INTO auth_users(id,name,email,email_verified,created_at,updated_at) VALUES($1,'年度測試管理員',$2,true,now(),now())", [actor, actor + '@example.test']);
+    await db.query('INSERT INTO auth_users(id,name,email,email_verified,created_at,updated_at) VALUES($1,\'年度測試管理員\',$2,true,now(),now())', [actor, actor + '@example.test']);
     await db.query(`INSERT INTO members(id,email,role,user_id,full_name,nickname)
       SELECT id,id||'@example.test',CASE WHEN id=$2 THEN 'SUPER_ADMIN' ELSE 'MEMBER' END,CASE WHEN id=$2 THEN id ELSE NULL END,id,'年度暱稱'
       FROM unnest($1::text[]) AS id`, [memberIds, actor]);
-    await db.query("INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$2,$1,now(),now(),now()+interval '1 day')", [actor, token]);
+    await db.query('INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$2,$1,now(),now(),now()+interval \'1 day\')', [actor, token]);
     await db.query(`INSERT INTO events(id,slug,code,title,event_date,category_id,location,excerpt,published,cover)
       SELECT item.id,item.id,code,item.id,CASE
         WHEN item.id=$3 THEN DATE '2020-01-01'

@@ -34,7 +34,7 @@
 
 1. **準備環境**
 
-   啟動 Docker，確認 Node.js 24 以上及 npm 11 以上。接下來的指令都在 repo 根目錄執行。
+啟動 Docker，確認 Node.js 使用 24.11 以上的 24.x 或 26 以上，並使用 npm 11 以上。接下來的指令都在 repo 根目錄執行。
 
 2. **安裝套件並建立本機設定**
 
@@ -55,8 +55,9 @@
    make db-init
    ```
 
-   - PostgreSQL 使用 `127.0.0.1:5444`。預設建立合成活動和照片，重跑會保留既有內容。
-   - 若要匯入自己的活動，請在空白庫初始化前用 `SEED_BUNDLE` 指定匯入包目錄，並把對應的靜態圖檔放在 `public/images/`。初始化會驗證資料引用和媒體校驗值。
+   - PostgreSQL 使用 `127.0.0.1:5444`。預設在新的 `prisma8_pgdata` volume 建立合成活動和照片，重跑會保留既有內容。早期版本的 `dev_pgdata` 留作回查，需要該版本時請使用原來的程式和 Compose 設定。原本的上傳檔仍留在本機媒體目錄。
+   - `SEED_BUNDLE` 有指定時，`make db-init` 會優先將活動包匯入空白庫，填入活動、相簿和影片設定。對應的靜態圖檔需放在 `public/images/`。重跑會核對活動內容與媒體校驗值，發現不同資料時會停止。
+   - 若要從另一份活動資料開始，可在本機 `.env` 指定新的 `COMPOSE_PROJECT_NAME`，先停止原本同埠的 PostgreSQL，再執行 `make db-init`。每個 Compose 專案各自使用一個 volume，舊庫可以留著。活動包的範圍是活動和媒體，會員白名單請用下方的會員導入流程建立。
 
 5. **啟動網站**
 
@@ -92,7 +93,7 @@ make status
 | `make db-stop` | 停止 PostgreSQL 容器；資料仍保留在 Docker volume。 |
 | `make status` | 查看網站容器和主機埠號狀態。 |
 
-PostgreSQL 預設只映射到主機的 `127.0.0.1:5444`；網站埠號預設為 `3000`。可用 `PORT=3001 make start` 改網站主機埠號；若使用 Google 登入，也要同步更新 `.env` 的 `BETTER_AUTH_URL` 和 Google OAuth callback。`make stop`、`make db-stop` 都會保留資料；活動照片與封面位於 `.local-media/covers/`、`.local-media/event-photos/`，資料庫則保存在 `dev_pgdata` volume。
+PostgreSQL 預設只映射到主機的 `127.0.0.1:5444`；網站埠號預設為 `3000`。可用 `PORT=3001 make start` 改網站主機埠號；若使用 Google 登入，也要同步更新 `.env` 的 `BETTER_AUTH_URL` 和 Google OAuth callback。`make stop`、`make db-stop` 都會保留資料；活動照片與封面位於 `.local-media/covers/`、`.local-media/event-photos/`，資料庫則保存在 `prisma8_pgdata` volume。
 
 同一 Wi‑Fi 的裝置可用這台電腦目前的 IPv4 瀏覽公開頁面。會員登入使用 Google OAuth；開發設定以 `localhost` 為登入網址。程式會拒絕未使用 HTTPS 的一般 IP 網址，因此透過 Wi‑Fi IP 登入會員需要另外設定 HTTPS 網域、`BETTER_AUTH_URL` 與 Google callback。
 

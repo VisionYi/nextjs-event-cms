@@ -10,7 +10,7 @@ export default defineConfig([
     files: ['**/*.{js,mjs,cjs,ts,tsx}'],
     plugins: { '@stylistic': stylistic },
     rules: {
-      '@stylistic/quotes': ['error', 'single', { avoidEscape: true }],
+      '@stylistic/quotes': ['error', 'single', { avoidEscape: false }],
       '@stylistic/comma-dangle': ['error', 'always-multiline'],
       'padding-line-between-statements': [
         'error',

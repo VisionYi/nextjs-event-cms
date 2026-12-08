@@ -52,7 +52,7 @@ test('管理員精選、首頁雙輪播與手機滑動', async ({ page, context,
   try {
     await client.query('INSERT INTO auth_users (id,name,email,email_verified,created_at,updated_at) VALUES ($1,$2,$3,true,now(),now())', [id, 'P7.5 管理員', id + '@example.test']);
     await client.query('INSERT INTO members (id,email,role,active,user_id,full_name,nickname) VALUES ($1,$2,$3,true,$1,$1,$4)', [id, id + '@example.test', ROLES.admin, '精選管理員']);
-    await client.query("INSERT INTO auth_sessions (id,token,user_id,created_at,updated_at,expires_at) VALUES ($1,$2,$1,now(),now(),now()+interval '1 day')", [id, token]);
+    await client.query('INSERT INTO auth_sessions (id,token,user_id,created_at,updated_at,expires_at) VALUES ($1,$2,$1,now(),now(),now()+interval \'1 day\')', [id, token]);
     await context.addCookies([{
       name: 'better-auth.session_token', value: token + '.' + signature, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax',
     }]);

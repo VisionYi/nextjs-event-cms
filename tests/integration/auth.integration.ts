@@ -94,7 +94,7 @@ try {
   await getDb().orm.public.Members.where({ email }).update({ active: false });
   await assert.rejects(getActorFromHeaders(new Headers({ cookie })), InactiveMemberError);
   await getDb().orm.public.Members.where({ email }).update({ active: true });
-  await pool.query("UPDATE auth_sessions SET expires_at=now()-interval '1 second' WHERE id=$1",[session.id]);
+  await pool.query('UPDATE auth_sessions SET expires_at=now()-interval \'1 second\' WHERE id=$1',[session.id]);
   assert.equal(await getActorFromHeaders(new Headers({ cookie })), null);
   const renewed = await context.internalAdapter.createSession(userId, false);
 

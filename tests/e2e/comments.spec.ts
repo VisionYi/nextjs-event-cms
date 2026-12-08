@@ -13,7 +13,7 @@ await client.connect();const id=randomUUID(),other=randomUUID(),token=randomUUID
  try {
  await client.query('INSERT INTO auth_users(id,name,email,email_verified,created_at,updated_at) VALUES($1,$2,$3,true,now(),now())',[id,'P7 測試會員',`${id}@example.test`]);
  for(const [member,user] of [[id,id],[other,null]])await client.query('INSERT INTO members(id,email,role,active,user_id,full_name,nickname) VALUES($1,$2,$3,true,$4,$1,$5)',[member,`${member}@example.test`,ROLES.member,user,user ? '留言暱稱' : null]);
- await client.query("INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$2,$1,now(),now(),now()+interval '1 day')",[id,token]);
+ await client.query('INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$2,$1,now(),now(),now()+interval \'1 day\')',[id,token]);
  await page.goto('/events/forest');await expect(page.locator('#comments')).toContainText('留言公開閱讀');await expect(page.locator('#comments').getByRole('link',{name:'使用 Google 登入'})).toHaveAttribute('href',`/login?returnTo=${encodeURIComponent('/events/forest#comments')}`);await expect(page.getByLabel('分享活動心得')).toHaveCount(0);
  await context.addCookies([{name:'better-auth.session_token',value:`${token}.${signature}`,domain:'localhost',path:'/',httpOnly:true,sameSite:'Lax'}]);
  await page.reload();await expect(page.getByLabel('分享活動心得')).toBeVisible();
@@ -29,8 +29,8 @@ await page.getByLabel('分享活動心得').fill(text);await page.getByRole('but
  await page.getByRole('button',{name:'刪除',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'確認刪除'}).click();await expect(page.locator('#comments')).toContainText('目前沒有留言');
  for(let i=0;i<21;i++)await client.query('INSERT INTO comments(id,event_id,author_id,body,request_id) VALUES($1,$2,$3,$4,$1)',[randomUUID(),'forest',other,`分頁留言 ${i}`]);
  await page.goto('/events/forest?commentPage=2#comments');await expect(page.locator('.comment-list__item')).toHaveCount(1);await expect(page.locator('#comments')).toContainText('第 2／2 頁');await expect(page.getByRole('button',{name:'移除留言',exact:true})).toHaveCount(0);
- await client.query("UPDATE members SET role='ADMIN' WHERE id=$1",[id]);await page.reload();await page.getByRole('button',{name:'移除留言',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'確認刪除'}).click();await expect(page).toHaveURL('/events/forest#comments');await expect(page.locator('.comment-list__item')).toHaveCount(20);
- const logs=(await client.query("SELECT summary FROM admin_audit_logs WHERE actor_id=$1 AND action='COMMENT_REMOVE'",[id])).rows;
+ await client.query('UPDATE members SET role=\'ADMIN\' WHERE id=$1',[id]);await page.reload();await page.getByRole('button',{name:'移除留言',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'確認刪除'}).click();await expect(page).toHaveURL('/events/forest#comments');await expect(page.locator('.comment-list__item')).toHaveCount(20);
+ const logs=(await client.query('SELECT summary FROM admin_audit_logs WHERE actor_id=$1 AND action=\'COMMENT_REMOVE\'',[id])).rows;
 
 expect(logs).toHaveLength(1);expect(JSON.stringify(logs)).not.toContain('分頁留言');
  await client.query('UPDATE members SET active=false WHERE id=$1',[id]);await page.reload();await expect(page.getByLabel('分享活動心得')).toHaveCount(0);await expect(page.locator('.comment-list__item')).toHaveCount(20);

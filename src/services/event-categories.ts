@@ -1,8 +1,8 @@
 import 'server-only';
-import { getPool } from '@/prisma/db';
+import { getDb } from '@/prisma/db';
 
 export async function listEventCategoryNames() {
-  const { rows } = await getPool().query<{ name: string }>('SELECT name FROM event_categories ORDER BY name, id');
+  const rows = await getDb().orm.public.EventCategories.select('name').orderBy([(c) => c.name.asc(), (c) => c.id.asc()]).all();
 
   return rows.map(({ name }) => name);
 }

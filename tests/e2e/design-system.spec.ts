@@ -28,7 +28,7 @@ test('共用樣式維持核准色票、尺寸、欄位狀態與響應式版面',
 
     await client.query('INSERT INTO auth_users(id,name,email,email_verified,created_at,updated_at) VALUES($1,$2,$3,true,now(),now())', [id, '樣式測試會員', `${id}@example.test`]);
     await client.query('INSERT INTO members(id,email,role,active,user_id,full_name,nickname) VALUES($1,$2,$3,true,$1,$1,$4)', [id, `${id}@example.test`, ROLES.superAdmin, '樣式測試會員']);
-    await client.query("INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$2,$1,now(),now(),now()+interval '1 day')", [id, token]);
+    await client.query('INSERT INTO auth_sessions(id,token,user_id,created_at,updated_at,expires_at) VALUES($1,$2,$1,now(),now(),now()+interval \'1 day\')', [id, token]);
     await context.addCookies([{ name: 'better-auth.session_token', value: `${token}.${signature}`, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
 
     for (const width of [390, 768, 1440]) {

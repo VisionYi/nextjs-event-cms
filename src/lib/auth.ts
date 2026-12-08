@@ -1,9 +1,10 @@
 import 'server-only';
 import { ACTION_CODES } from '@/lib/constants';
 import { betterAuth } from 'better-auth';
+import { prismaAdapter } from '@prisma/orm-better-auth';
 import { google } from 'better-auth/social-providers';
 import { APIError } from 'better-auth/api';
-import { getPool, getDb } from '@/prisma/db';
+import { getDb } from '@/prisma/db';
 import { findMember } from '@/services/members';
 
 const denied = () => new APIError(ACTION_CODES.forbidden, { message: '此 Google 帳號尚未開放登入或已停用。' });
@@ -20,12 +21,12 @@ function createAuth() {
   return betterAuth({
     onAPIError: { errorURL: '/login' },
     appName: '天堂體系活動回憶錄', baseURL: origin.origin, secret: BETTER_AUTH_SECRET,
-    database: getPool(), trustedOrigins: [origin.origin],
+    database: prismaAdapter(getDb()), trustedOrigins: [origin.origin],
     emailAndPassword: { enabled: false },
-    user: { modelName: 'auth_users', fields: { emailVerified: 'email_verified', createdAt: 'created_at', updatedAt: 'updated_at' } },
-    session: { modelName: 'auth_sessions', fields: { userId: 'user_id', expiresAt: 'expires_at', createdAt: 'created_at', updatedAt: 'updated_at', ipAddress: 'ip_address', userAgent: 'user_agent' }, expiresIn: 604800, disableSessionRefresh: true, cookieCache: { enabled: false } },
-    account: { modelName: 'auth_accounts', fields: { accountId: 'account_id', providerId: 'provider_id', userId: 'user_id', accessToken: 'access_token', refreshToken: 'refresh_token', idToken: 'id_token', accessTokenExpiresAt: 'access_token_expires_at', refreshTokenExpiresAt: 'refresh_token_expires_at', createdAt: 'created_at', updatedAt: 'updated_at' }, encryptOAuthTokens: true, accountLinking: { enabled: false } },
-    verification: { modelName: 'auth_verifications', fields: { expiresAt: 'expires_at', createdAt: 'created_at', updatedAt: 'updated_at' } },
+    user: { modelName: 'AuthUsers' },
+    session: { modelName: 'AuthSessions', expiresIn: 604800, disableSessionRefresh: true, cookieCache: { enabled: false } },
+    account: { modelName: 'AuthAccounts', encryptOAuthTokens: true, accountLinking: { enabled: false } },
+    verification: { modelName: 'AuthVerifications' },
     socialProviders: { google: {
       clientId: AUTH_GOOGLE_ID, clientSecret: AUTH_GOOGLE_SECRET, disableIdTokenSignIn: true, overrideUserInfoOnSignIn: true, prompt: 'select_account', scope: ['openid', 'email', 'profile'],
       async getUserInfo(tokens) {

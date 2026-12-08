@@ -25,7 +25,7 @@ async function main() {
   await owner.connect();
   try {
     for (const id of [actor, other]) {
-      await pool.query("INSERT INTO members (id,email,role,active) VALUES ($1,$2,'ADMIN',true)", [id, id + '@example.test']);
+      await pool.query('INSERT INTO members (id,email,role,active) VALUES ($1,$2,\'ADMIN\',true)', [id, id + '@example.test']);
     }
     for (const id of [a, b]) {
       await pool.query(
