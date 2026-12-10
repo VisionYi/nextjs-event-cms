@@ -5,9 +5,6 @@ import { addAlbumFixture, removeAlbumFixtureFiles } from './fixtures/album';
 
 test('近期影片取前三部，首頁點播才載入，詳情點擊開啟燈箱，活動卡顯示媒體數', async ({ page, context }) => {
   test.setTimeout(60_000);
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') {
-    throw new Error('Refusing non-test DB');
-  }
   const db = new pg.Client();
   const prefix = 'p75-video-' + randomUUID();
   const ids = ['a', 'b', 'c', 'd', 'draft'].map((suffix) => prefix + '-' + suffix);

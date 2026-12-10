@@ -1,10 +1,10 @@
+import { testEnvironment } from '../../scripts/local-db-config';
 import { ROLES } from '../../src/lib/constants';
 import { test, expect } from '@playwright/test';
 import { createHmac, randomUUID } from 'node:crypto';
 import pg from 'pg';
 
 function testClient() {
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') throw new Error('Refusing non-test DB');
 
   return new pg.Client();
 }
@@ -20,7 +20,7 @@ for (const width of [390, 768, 1440]) test(`登入頁 ${width}、拒絕訊息與
   await page.waitForURL('https://accounts.google.com/**');
   const url = new URL(page.url());
 
-  expect(url.searchParams.get('redirect_uri')).toBe('http://localhost:3210/api/auth/callback/google');
+  expect(url.searchParams.get('redirect_uri')).toBe(testEnvironment.BETTER_AUTH_URL + '/api/auth/callback/google');
   expect(url.searchParams.get('scope')).toContain('openid');
   expect(url.searchParams.get('scope')).not.toContain('drive');
 });
@@ -29,7 +29,7 @@ test('會員 Navbar、頭像替代、即時降權與登出撤銷', async ({ page
   const client = testClient();
   const id = `e2e-${randomUUID()}`;
   const token = randomUUID();
-  const signature = createHmac('sha256', 'isolated-e2e-secret-at-least-32-characters').update(token).digest('base64');
+  const signature = createHmac('sha256', testEnvironment.BETTER_AUTH_SECRET).update(token).digest('base64');
 
   await client.connect();
   try {

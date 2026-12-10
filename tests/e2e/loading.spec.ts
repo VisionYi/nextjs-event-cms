@@ -1,12 +1,10 @@
+import { localAdminConnection, testEnvironment } from '../../scripts/local-db-config';
 import { createHmac, randomUUID } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 import pg from 'pg';
 
 test('活動探索等待時顯示區內狀態，完成後恢復操作', async ({ page }) => {
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') {
-    throw new Error('Refusing non-test DB');
-  }
-  const client = new pg.Client({ user: 'memoir_owner', password: process.env.DB_OWNER_PASSWORD });
+  const client = new pg.Client(localAdminConnection());
 
   await client.connect();
   try {
@@ -48,14 +46,11 @@ test('活動探索等待時顯示區內狀態，完成後恢復操作', async ({
 });
 
 test('管理與會員後台首次全畫面載入，區內換頁保留導覽', async ({ page, context }) => {
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') {
-    throw new Error('Refusing non-test DB');
-  }
-  const owner = new pg.Client({ user: 'memoir_owner', password: process.env.DB_OWNER_PASSWORD });
+  const owner = new pg.Client(localAdminConnection());
   const id = randomUUID();
   const email = `${id}@example.test`;
   const token = randomUUID();
-  const signature = createHmac('sha256', 'isolated-e2e-secret-at-least-32-characters').update(token).digest('base64');
+  const signature = createHmac('sha256', testEnvironment.BETTER_AUTH_SECRET).update(token).digest('base64');
 
   await owner.connect();
   try {

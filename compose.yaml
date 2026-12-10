@@ -1,17 +1,17 @@
-name: event-cms-local
+name: event-cms-original
 services:
   postgres:
     image: postgres:17.7
     environment:
-      POSTGRES_USER: memoir_owner
-      POSTGRES_DB: event_cms_dev
-      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?Run make db-env first}
+      POSTGRES_USER: ${DB_ADMIN_USER:?Run make db-env first}
+      POSTGRES_DB: ${PGDATABASE:?Run make db-env first}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Run make db-env first}
     ports:
-      - '127.0.0.1:5444:5432'
+      - '127.0.0.1:${PGPORT:-5444}:5432'
     volumes:
       - prisma8_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U memoir_owner -d event_cms_dev']
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 2s
       timeout: 3s
       retries: 30
@@ -28,9 +28,10 @@ services:
       EVENT_PHOTO_UPLOAD_DIR: /var/memoir/event-photos
       PGHOST: postgres
       PGPORT: '5432'
-      PGDATABASE: event_cms_dev
-      PGUSER: memoir_app
-      PGPASSWORD: ${DB_APP_PASSWORD:?Run make db-env first}
+      APP_ENV: local
+      PGDATABASE: ${PGDATABASE:?Run make db-env first}
+      PGUSER: ${PGUSER:?Run make db-env first}
+      PGPASSWORD: ${PGPASSWORD:?Run make db-env first}
     volumes:
       - ${COVER_UPLOAD_DIR:-./.local-media/covers}:/var/memoir/covers
       - ${EVENT_PHOTO_UPLOAD_DIR:-./.local-media/event-photos}:/var/memoir/event-photos

@@ -1,3 +1,4 @@
+import { configureTestEnvironment } from '../../scripts/local-db-config';
 import assert from 'node:assert/strict';
 import pg from 'pg';
 import { getPool } from '@/prisma/db';
@@ -6,12 +7,7 @@ import { emptyActivityFilters } from '@/lib/activity-list';
 import { getEvent, getHomeContent } from '@/services/events';
 
 async function main() {
-  if (
-    process.env.PGDATABASE !== 'event_cms_test' ||
-    process.env.PGPORT !== '5444' ||
-    process.env.PGHOST !== '127.0.0.1'
-  )
-    throw new Error('Refusing to test outside P3 test database');
+  configureTestEnvironment();
   const pool = getPool();
 
   try {

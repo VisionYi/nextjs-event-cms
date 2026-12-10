@@ -4,7 +4,7 @@
 
 ![公開版首頁](docs/homepage.png)
 
-[網站功能](#網站功能) · [本機啟動](#本機啟動) · [Docker Compose 本機部署](#docker-compose-本機部署) · [會員導入與角色](#會員導入與角色) · [操作截圖與測試](docs/demo.md) · [架構與技術決策](docs/architecture.md) · [前端 Design Tokens](docs/design-tokens.md) · [Labs 後端練習](#labs-後端練習)
+[網站功能](#網站功能) · [本機啟動](#本機啟動) · [Docker Compose 本機部署](#docker-compose-本機部署) · [會員導入與角色](#會員導入與角色) · [操作截圖與測試](docs/demo.md) · [架構與技術決策](docs/architecture.md) · [資料庫關聯圖](docs/database-map.md) · [前端 Design Tokens](docs/design-tokens.md) · [Labs 後端練習](#labs-後端練習)
 
 ## 網站功能
 
@@ -43,9 +43,11 @@
    make db-env
    ```
 
+   `make db-env` 會依 [設定範本](.env.example) 建立 `.env.local`。
+
 3. **設定 Google 登入（要使用會員或後台時）**
 
-   - 在 `.env` 填入 `AUTH_GOOGLE_ID`、`AUTH_GOOGLE_SECRET`、`BETTER_AUTH_URL=http://localhost:3000` 和至少 32 個字元的隨機 `BETTER_AUTH_SECRET`。
+   - 在 `.env.local` 填入 `AUTH_GOOGLE_ID`、`AUTH_GOOGLE_SECRET`、`BETTER_AUTH_URL=http://localhost:3000` 和至少 32 個字元的隨機 `BETTER_AUTH_SECRET`。
    - 在 Google OAuth client 登記 `http://localhost:3000/api/auth/callback/google`。OAuth App 若處於 Testing，把登入帳號加入測試使用者。
    - 會員白名單在資料庫初始化後，以 `npm run members:add` 新增；詳見下方「會員導入與角色」。
 
@@ -55,9 +57,8 @@
    make db-init
    ```
 
-   - PostgreSQL 使用 `127.0.0.1:5444`。預設在新的 `prisma8_pgdata` volume 建立合成活動和照片，重跑會保留既有內容。早期版本的 `dev_pgdata` 留作回查，需要該版本時請使用原來的程式和 Compose 設定。原本的上傳檔仍留在本機媒體目錄。
+   - PostgreSQL 使用 `127.0.0.1:5444`。資料保存在 `event-cms-original_prisma8_pgdata` volume。空白庫會建立合成活動和照片，重跑會保留既有內容。
    - `SEED_BUNDLE` 有指定時，`make db-init` 會優先將活動包匯入空白庫，填入活動、相簿和影片設定。對應的靜態圖檔需放在 `public/images/`。重跑會核對活動內容與媒體校驗值，發現不同資料時會停止。
-   - 若要從另一份活動資料開始，可在本機 `.env` 指定新的 `COMPOSE_PROJECT_NAME`，先停止原本同埠的 PostgreSQL，再執行 `make db-init`。每個 Compose 專案各自使用一個 volume，舊庫可以留著。活動包的範圍是活動和媒體，會員白名單請用下方的會員導入流程建立。
 
 5. **啟動網站**
 
@@ -76,13 +77,13 @@
 ```sh
 npm ci
 make db-env
-# 需要 Google 登入時，依上方步驟填好 .env
+# 需要 Google 登入時，依上方步驟填好 .env.local
 make build
 make start
 make status
 ```
 
-`make db-env` 只會建立缺少的 `.env`，不會覆蓋既有檔案。`make build` 建立網站映像；`make start` 會啟動 PostgreSQL、初始化資料表與合成活動，建立媒體資料夾並啟動網站容器。完成後開啟 [http://localhost:3000](http://localhost:3000)，再從主機執行 `npm run members:add` 新增第一位超級管理員和其他會員。`make start` 會在主機端執行初始化程式，因此第一次使用前要先跑 `npm ci`。
+`make db-env` 只會建立缺少的 `.env.local`，不會覆蓋既有檔案。`make build` 建立網站映像；`make start` 會啟動 PostgreSQL、初始化資料表與合成活動，建立媒體資料夾並啟動網站容器。完成後開啟 [http://localhost:3000](http://localhost:3000)，再從主機執行 `npm run members:add` 新增第一位超級管理員和其他會員。`make start` 會在主機端執行初始化程式，因此第一次使用前要先跑 `npm ci`。
 
 常用指令：
 
@@ -93,7 +94,7 @@ make status
 | `make db-stop` | 停止 PostgreSQL 容器；資料仍保留在 Docker volume。 |
 | `make status` | 查看網站容器和主機埠號狀態。 |
 
-PostgreSQL 預設只映射到主機的 `127.0.0.1:5444`；網站埠號預設為 `3000`。可用 `PORT=3001 make start` 改網站主機埠號；若使用 Google 登入，也要同步更新 `.env` 的 `BETTER_AUTH_URL` 和 Google OAuth callback。`make stop`、`make db-stop` 都會保留資料；活動照片與封面位於 `.local-media/covers/`、`.local-media/event-photos/`，資料庫則保存在 `prisma8_pgdata` volume。
+PostgreSQL 預設只映射到主機的 `127.0.0.1:5444`；網站埠號預設為 `3000`。可用 `PORT=3001 make start` 改網站主機埠號；若使用 Google 登入，也要同步更新 `.env.local` 的 `BETTER_AUTH_URL` 和 Google OAuth callback。`make stop`、`make db-stop` 都會保留資料；活動照片與封面位於 `.local-media/covers/`、`.local-media/event-photos/`，資料庫則保存在 `prisma8_pgdata` volume。
 
 同一 Wi‑Fi 的裝置可用這台電腦目前的 IPv4 瀏覽公開頁面。會員登入使用 Google OAuth；開發設定以 `localhost` 為登入網址。程式會拒絕未使用 HTTPS 的一般 IP 網址，因此透過 Wi‑Fi IP 登入會員需要另外設定 HTTPS 網域、`BETTER_AUTH_URL` 與 Google callback。
 
@@ -115,7 +116,7 @@ PostgreSQL 預設只映射到主機的 `127.0.0.1:5444`；網站埠號預設為 
 npm run members:add
 ```
 
-依提示輸入 email，再選擇角色。第一次操作請先新增一位 `SUPER_ADMIN`；完成後以該 Google 帳號登入 `/login`，再到 `/member/profile` 設定姓名與暱稱。要新增其他會員時重跑同一指令。此指令只允許寫入本機 `event_cms_dev` 資料庫（`localhost:5444`）；已存在的 email 會保留原設定。
+依提示輸入 email，再選擇角色。第一次操作請先新增一位 `SUPER_ADMIN`；完成後以該 Google 帳號登入 `/login`，再到 `/member/profile` 設定姓名與暱稱。要新增其他會員時重跑同一指令。此指令只允許寫入 `.env.local` 指定的本機開發庫；已存在的 email 會保留原設定。
 
 第一位超級管理員登入後，也可以到 `/admin/members` 新增會員、調整角色或停用／重新啟用帳號。這個頁面只允許超級管理員使用。會員管理變更會寫入操作紀錄；停用帳號後，該帳號無法繼續登入。
 

@@ -1,3 +1,4 @@
+import { configureTestEnvironment, localAdminConnection } from '../../scripts/local-db-config';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -14,9 +15,9 @@ import { publicActivityPage } from '@/services/activity-list';
 import { emptyActivityFilters } from '@/lib/activity-list';
 
 async function main() {
-  assert.deepEqual([process.env.PGHOST, process.env.PGPORT, process.env.PGDATABASE], ['127.0.0.1', '5444', 'event_cms_test']);
+  configureTestEnvironment();
   const pool = getPool();
-  const owner = new pg.Client({ user: 'memoir_owner', password: process.env.DB_OWNER_PASSWORD });
+  const owner = new pg.Client(localAdminConnection());
   const directory = await mkdtemp(join(tmpdir(), 'memoir-featured-'));
   const prefix = 'p75-' + randomUUID();
   const members = ['admin', 'other', 'member', 'suspended'].map((role) => prefix + '-' + role);

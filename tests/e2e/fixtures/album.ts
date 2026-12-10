@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import type { Client } from 'pg';
 import sharp from 'sharp';
 
-const directory = resolve('.local-media/e2e-event-photos');
+import { testEnvironment } from '../../../scripts/local-db-config';
+
+const directory = testEnvironment.EVENT_PHOTO_UPLOAD_DIR;
 
 export async function addAlbumFixture(db: Client, eventId: string, category: string, summary: string, portrait = false) {
   const id = randomUUID();

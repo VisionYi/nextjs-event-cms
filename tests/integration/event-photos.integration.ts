@@ -1,3 +1,4 @@
+import { configureTestEnvironment, localAdminConnection } from '../../scripts/local-db-config';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
@@ -9,12 +10,12 @@ import { albumPhotoKey } from '@/contracts/event-photos';
 import { listEventPhotos, readEventPhoto, reorderAlbumPhotos, removePhotoCategory, uploadEventPhoto, editEventPhoto, removeEventPhoto } from '@/services/event-photos';
 
 async function main() {
-  assert.deepEqual([process.env.PGHOST, process.env.PGPORT, process.env.PGDATABASE], ['127.0.0.1', '5444', 'event_cms_test']);
+  configureTestEnvironment();
   const dir = await mkdtemp(join(tmpdir(), 'memoir-event-photos-'));
 
   process.env.EVENT_PHOTO_UPLOAD_DIR = dir;
   const pool = getPool();
-  const owner = new pg.Client({ user: 'memoir_owner', password: process.env.DB_OWNER_PASSWORD });
+  const owner = new pg.Client(localAdminConnection());
   const suffix = randomUUID();
   const [a, b, actor, other] = ['album-a', 'album-b', 'actor-a', 'actor-b'].map((prefix) => prefix + '-' + suffix);
   const file = new File([new Uint8Array(await readFile('public/images/demo-landscape-2.jpg'))], 'forest.jpg');

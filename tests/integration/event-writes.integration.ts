@@ -1,3 +1,4 @@
+import { configureTestEnvironment } from '../../scripts/local-db-config';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { EVENTS, DETAIL } from '../../scripts/fixtures';
@@ -5,9 +6,7 @@ import { createEvent, patchEvent } from '@/services/event-writes';
 import { getDb, getPool } from '@/prisma/db';
 
 async function main() {
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') {
-    throw new Error('Refusing non-isolated database');
-  }
+  configureTestEnvironment();
   const first = EVENTS[0];
   const slug = `p45-${randomBytes(8).toString('hex')}`;
   const payload = {

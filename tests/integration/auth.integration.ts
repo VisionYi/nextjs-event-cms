@@ -1,3 +1,4 @@
+import { configureTestEnvironment, localAdminConnection } from '../../scripts/local-db-config';
 import { ROLES } from '../../src/lib/constants';
 import assert from 'node:assert/strict';
 import { createHmac, randomUUID } from 'node:crypto';
@@ -8,7 +9,7 @@ import { addMembers } from '../../src/services/members';
 import { GET, POST } from '../../src/app/api/auth/[...all]/route';
 
 async function main() {
-if (process.env.PGDATABASE !== 'event_cms_test' || !['localhost','127.0.0.1'].includes(process.env.PGHOST ?? '') || process.env.PGPORT !== '5444') throw new Error('Refusing non-test database');
+configureTestEnvironment();
 process.env.BETTER_AUTH_SECRET = 'isolated-test-secret-with-at-least-32-characters';
 process.env.BETTER_AUTH_URL = 'http://localhost:3000';
 process.env.AUTH_GOOGLE_ID = 'isolated-test-client';
@@ -32,7 +33,7 @@ try {
 
   assert.equal(preserved?.role, original.role); assert.equal(preserved?.active, false);
   await getDb().orm.public.Members.where({ email }).update({ active: true });
-  const owner = new (await import('pg')).default.Client({ host: '127.0.0.1', port: 5444, database: 'event_cms_test', user: 'memoir_owner', password: process.env.DB_OWNER_PASSWORD });
+  const owner = new (await import('pg')).default.Client(localAdminConnection());
   const failEmail = `${prefix}-fail@example.test`;
 
   await owner.connect();

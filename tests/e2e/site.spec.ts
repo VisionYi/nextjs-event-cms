@@ -1,10 +1,10 @@
+import { localAdminConnection } from '../../scripts/local-db-config';
 import { test, expect } from '@playwright/test';
 import pg from 'pg';
 import { addAlbumFixture, removeAlbumFixtureFiles } from './fixtures/album';
 
 test('搜尋、網址、活動詳情及照片分類', async ({ page }) => {
-  expect([process.env.PGHOST, process.env.PGPORT, process.env.PGDATABASE]).toEqual(['127.0.0.1', '5444', 'event_cms_test']);
-  const db = new pg.Client({ user: 'memoir_owner', password: process.env.DB_OWNER_PASSWORD });
+  const db = new pg.Client(localAdminConnection());
   const photos: string[] = [];
 
   await db.connect();
@@ -97,7 +97,6 @@ test('中文組字不提前搜尋，重設會取消待提交內容', async ({ pa
 });
 
 test('無 class 的文章標籤套用公開版型，表格在手機可橫向捲動', async ({ page }) => {
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') throw new Error('Refusing non-isolated database');
   const db = new pg.Client();
 
   await db.connect();
@@ -131,7 +130,6 @@ test('無 class 的文章標籤套用公開版型，表格在手機可橫向捲�
 });
 
 test('重新載入活動時讀取最新資料並重置暫存篩選', async ({ page }) => {
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') throw new Error('Refusing non-isolated database');
   const db = new pg.Client();
 
   await db.connect();
@@ -154,7 +152,6 @@ test('重新載入活動時讀取最新資料並重置暫存篩選', async ({ pa
 });
 
 test('手動重新整理遇到活動載入失敗時顯示提示', async ({ page }) => {
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') throw new Error('Refusing non-isolated database');
   const db = new pg.Client();
 
   await db.connect();
@@ -185,7 +182,6 @@ test('SSR 初始資料不會請求活動 API', async ({ page }) => {
 
 
 test('活動使用摘要，活動負責人與區塊標題同列', async ({ page }) => {
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') throw Error('Refusing non-test DB');
   const client = new pg.Client();
 
   await client.connect();

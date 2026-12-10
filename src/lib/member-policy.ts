@@ -25,8 +25,8 @@ export function parseMemberGroups(groups: Record<ROLES, string>) {
 }
 
 export function assertLocalMemberTarget(env: Record<string, string | undefined>) {
-  if (!['localhost', '127.0.0.1'].includes(env.PGHOST ?? '') || env.PGPORT !== '5444' || env.PGDATABASE !== 'event_cms_dev') {
-    throw new Error('會員新增僅允許本機 localhost:5444/event_cms_dev。');
+  if (!['localhost', '127.0.0.1'].includes(env.PGHOST ?? '') || env.APP_ENV !== 'local' || !env.PGDATABASE || env.PGDATABASE === 'event_cms_test') {
+    throw new Error('會員新增僅允許本機開發資料庫。');
   }
 }
 

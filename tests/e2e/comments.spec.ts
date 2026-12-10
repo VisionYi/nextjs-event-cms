@@ -1,14 +1,14 @@
+import { localAdminConnection, testEnvironment } from '../../scripts/local-db-config';
 import { ROLES } from '../../src/lib/constants';
 import {test,expect} from '@playwright/test';
 import {randomUUID,createHmac} from 'node:crypto';
 import pg from 'pg';
 
 test('P7: public reading, member text/likes/deletion, paging and moderation',async({page,context})=>{
- if(process.env.PGDATABASE!=='event_cms_test'||process.env.PGHOST!=='127.0.0.1'||process.env.PGPORT!=='5444')throw Error('Refusing non-test DB');
  const client=new pg.Client();
 
 await client.connect();const id=randomUUID(),other=randomUUID(),token=randomUUID();
- const signature=createHmac('sha256','isolated-e2e-secret-at-least-32-characters').update(token).digest('base64');
+ const signature=createHmac('sha256',testEnvironment.BETTER_AUTH_SECRET).update(token).digest('base64');
 
  try {
  await client.query('INSERT INTO auth_users(id,name,email,email_verified,created_at,updated_at) VALUES($1,$2,$3,true,now(),now())',[id,'P7 測試會員',`${id}@example.test`]);
@@ -34,9 +34,9 @@ await page.getByLabel('分享活動心得').fill(text);await page.getByRole('but
 
 expect(logs).toHaveLength(1);expect(JSON.stringify(logs)).not.toContain('分頁留言');
  await client.query('UPDATE members SET active=false WHERE id=$1',[id]);await page.reload();await expect(page.getByLabel('分享活動心得')).toHaveCount(0);await expect(page.locator('.comment-list__item')).toHaveCount(20);
- const owner=new pg.Client({host:'127.0.0.1',port:5444,database:'event_cms_test',user:'memoir_owner',password:process.env.DB_OWNER_PASSWORD});
+ const owner=new pg.Client(localAdminConnection());
 
 await owner.connect();
- try {await owner.query('REVOKE SELECT ON comments FROM memoir_app');await page.reload();await expect(page.locator('#comments')).toContainText('留言載入失敗');await expect(page.getByRole('heading',{name:'森林筆記日',exact:true})).toBeVisible();}finally{await owner.query('GRANT SELECT ON comments TO memoir_app');await owner.end();}
+ try {await owner.query(`REVOKE SELECT ON comments FROM ${pg.escapeIdentifier(process.env.PGUSER!)}`);await page.reload();await expect(page.locator('#comments')).toContainText('留言載入失敗');await expect(page.getByRole('heading',{name:'森林筆記日',exact:true})).toBeVisible();}finally{await owner.query(`GRANT SELECT ON comments TO ${pg.escapeIdentifier(process.env.PGUSER!)}`);await owner.end();}
  }finally {await client.query('DELETE FROM comments WHERE author_id=ANY($1::text[])',[[id,other]]);await client.query('DELETE FROM members WHERE id=ANY($1::text[])',[[id,other]]);await client.query('DELETE FROM auth_users WHERE id=$1',[id]);await client.end();}
 });

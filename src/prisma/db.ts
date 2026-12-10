@@ -10,7 +10,7 @@ const poolGlobal = globalThis as typeof globalThis & { memoirPool?: Pool };
 
 export function getPool(): Pool {
   if (!poolGlobal.memoirPool) {
-    if (!process.env.PGPASSWORD || process.env.PGUSER !== 'memoir_app') {
+    if (!process.env.PGPASSWORD || !process.env.PGUSER || process.env.PGUSER === process.env.DB_ADMIN_USER) {
       throw new Error('Database runtime configuration missing');
     }
     const pool = new Pool({

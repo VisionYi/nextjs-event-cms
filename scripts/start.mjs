@@ -2,7 +2,9 @@ import { cpSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 
-if (existsSync('.env')) process.loadEnvFile('.env');
+if ((!process.env.APP_ENV || process.env.APP_ENV === 'local') && existsSync('.env.local')) {
+  process.loadEnvFile('.env.local');
+}
 
 mkdirSync('.next/standalone/.next', { recursive: true });
 cpSync('.next/static', '.next/standalone/.next/static', { recursive: true });

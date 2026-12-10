@@ -1,3 +1,4 @@
+import { localAdminConnection, testEnvironment } from '../../scripts/local-db-config';
 import { test, expect, type Locator } from '@playwright/test';
 import { createHmac, randomUUID } from 'node:crypto';
 import pg from 'pg';
@@ -27,17 +28,14 @@ async function expectAlbumToFitTile(album: Locator) {
 
 test('管理員精選、首頁雙輪播與手機滑動', async ({ page, context, browser, baseURL }) => {
   test.setTimeout(90_000);
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') {
-    throw new Error('Refusing non-test DB');
-  }
   const client = new pg.Client();
-  const owner = new pg.Client({ user: 'memoir_owner', password: process.env.DB_OWNER_PASSWORD });
+  const owner = new pg.Client(localAdminConnection());
   const id = 'p75-e2e-' + randomUUID();
   const ids = ['a', 'b', 'c', 'd'].map((key) => id + '-' + key);
   const photosByEvent = new Map<string, string[]>();
   const titles = ['P7.5 最新活動', 'P7.5 同年活動', 'P7.5 前一場活動', 'P7.5 前兩場活動'];
   const token = randomUUID();
-  const signature = createHmac('sha256', 'isolated-e2e-secret-at-least-32-characters').update(token).digest('base64');
+  const signature = createHmac('sha256', testEnvironment.BETTER_AUTH_SECRET).update(token).digest('base64');
   const guestContext = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const guest = await guestContext.newPage();
   const hero = guest.getByRole('region', { name: '最新年度相聚記事' });

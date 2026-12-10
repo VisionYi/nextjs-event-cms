@@ -1,3 +1,4 @@
+import { configureTestEnvironment, localAdminConnection } from '../../scripts/local-db-config';
 import { ROLES } from '../../src/lib/constants';
 import assert from 'node:assert/strict';
 import pg from 'pg';
@@ -17,12 +18,7 @@ import {
 } from '@/services/cms';
 
 async function main() {
-  if (
-    process.env.PGHOST !== '127.0.0.1' ||
-    process.env.PGPORT !== '5444' ||
-    process.env.PGDATABASE !== 'event_cms_test'
-  )
-    throw Error('Refusing non-test database');
+  configureTestEnvironment();
   const coverDir = await mkdtemp(join(tmpdir(), 'memoir-cover-integration-'));
 
   process.env.COVER_UPLOAD_DIR = coverDir;
@@ -158,14 +154,11 @@ async function main() {
     assert.equal(await auditCount(), previousCount);
     assert.equal(await readVersion(), mediaVersion);
     const cleared = { ...input, video: { url: '', description: '影片摘要' }, timeline: [] };
-    const owner = new pg.Client({
-      host: '127.0.0.1', port: 5444, database: 'event_cms_test',
-      user: 'memoir_owner', password: process.env.DB_OWNER_PASSWORD,
-    });
+    const owner = new pg.Client(localAdminConnection());
 
     await owner.connect();
     try {
-      await owner.query('REVOKE INSERT ON admin_audit_logs FROM memoir_app');
+      await owner.query(`REVOKE INSERT ON admin_audit_logs FROM ${pg.escapeIdentifier(process.env.PGUSER!)}`);
       try {
         await assert.rejects(saveCmsEvent(a, cleared, prefix, mediaVersion, file, file));
         assert.deepEqual(await readdir(coverDir), []);
@@ -173,7 +166,7 @@ async function main() {
         assert.deepEqual(await readMedia(), originalMedia);
         assert.equal(await readVersion(), mediaVersion);
       } finally {
-        await owner.query('GRANT INSERT ON admin_audit_logs TO memoir_app');
+        await owner.query(`GRANT INSERT ON admin_audit_logs TO ${pg.escapeIdentifier(process.env.PGUSER!)}`);
       }
     } finally {
       await owner.end();
@@ -281,7 +274,7 @@ async function main() {
       [[prefix, sibling]],
     );
     await p.query('DELETE FROM events WHERE slug=ANY($1)', [[prefix, sibling]]);
-    const cleanup = new pg.Client({ user: 'memoir_owner', password: process.env.DB_OWNER_PASSWORD });
+    const cleanup = new pg.Client(localAdminConnection());
 
     await cleanup.connect();
     try {

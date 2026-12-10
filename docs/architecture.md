@@ -1,5 +1,7 @@
 # 架構與技術決策
 
+[資料庫關聯圖](database-map.md)
+
 ```mermaid
 flowchart LR
   Browser["瀏覽器"] --> Page["Server Components"]

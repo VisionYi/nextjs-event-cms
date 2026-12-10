@@ -21,10 +21,10 @@ describe('member creation and policy', () => {
     expect(hasRole('forged', ROLES.member)).toBe(false);
   });
   it('rejects unexpected database targets before connecting', () => {
-    const target = { PGHOST: '127.0.0.1', PGPORT: '5444', PGDATABASE: 'event_cms_dev' };
+    const target = { APP_ENV: 'local', PGHOST: '127.0.0.1', PGPORT: '5444', PGDATABASE: 'event_cms_dev' };
 
     expect(() => assertLocalMemberTarget(target)).not.toThrow();
-    for (const bad of [{ PGDATABASE: 'event_cms_test' }, { PGHOST: 'remote' }, { PGPORT: '5432' }]) expect(() => assertLocalMemberTarget({ ...target, ...bad })).toThrow();
+    for (const bad of [{ PGDATABASE: 'event_cms_test' }, { PGHOST: 'remote' }, { APP_ENV: 'test' }]) expect(() => assertLocalMemberTarget({ ...target, ...bad })).toThrow();
   });
   it('only accepts local return paths', () => {
     for (const invalid of ['//evil.test', 'https://evil.test', '/\\evil.test', '/login', '/api/auth/sign-out']) expect(safeReturnPath(invalid)).toBe('/');

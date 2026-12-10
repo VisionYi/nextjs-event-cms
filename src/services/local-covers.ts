@@ -43,7 +43,7 @@ export async function encodeLocalImage(file: File) {
 function coverDirectory() {
   const configured = process.env.COVER_UPLOAD_DIR;
 
-  if (process.env.PGDATABASE === 'event_cms_test' && !configured) {
+  if (process.env.APP_ENV === 'test' && !configured) {
     throw new Error('Test cover storage must be isolated');
   }
 

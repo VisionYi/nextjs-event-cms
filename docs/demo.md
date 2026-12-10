@@ -40,7 +40,6 @@ npm test
 make db-test
 npm run test:auth
 npm run test:oauth
-npm run test:ports
 npm run test:cms
 npm run test:photos
 npm run test:featured
@@ -50,11 +49,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-資料庫測試用 `event_cms_test`。Playwright 用一個 worker 在 3210 port 啟動網站，媒體另外放在測試目錄。Google OAuth callback 由測試模擬。
-
-要重拍截圖，設定 `CAPTURE_PORTFOLIO=1` 後跑 `npm run test:e2e -- tests/e2e/cms.spec.ts`，圖片會出現在測試輸出目錄的 `screenshots/`。
-
-若本機已裝 Chrome，也可以將 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 設為 Chrome 執行檔的絕對路徑，再執行 `npm run test:e2e`。
+測試固定使用 `event_cms_test`，並從 `.env.local` 取得本機 PostgreSQL 位址與帳密。Playwright 用一個 worker 在 3210 port 啟動網站，媒體另外放在測試目錄。Google OAuth callback 由測試模擬。
 
 ## 兩個練習
 

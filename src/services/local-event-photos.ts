@@ -8,7 +8,7 @@ function photoPath(key: string) {
   if (!coverIdPattern.test(key.replace(/-thumb\.webp$/, '.webp'))) throw new Error('Invalid photo file key');
   const directory = process.env.EVENT_PHOTO_UPLOAD_DIR;
 
-  if (!directory && process.env.PGDATABASE === 'event_cms_test') {
+  if (!directory && process.env.APP_ENV === 'test') {
     throw new Error('Test photo storage must be isolated');
   }
 

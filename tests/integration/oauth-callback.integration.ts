@@ -1,3 +1,4 @@
+import { configureTestEnvironment } from '../../scripts/local-db-config';
 import { profileSetupPath } from '../../src/lib/member-policy';
 import { ROLES } from '../../src/lib/constants';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ import { getPool } from '../../src/prisma/db';
 import { GET, POST } from '../../src/app/api/auth/[...all]/route';
 
 async function main() {
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') throw new Error('Refusing non-test DB');
+  configureTestEnvironment();
   process.env.BETTER_AUTH_SECRET = 'isolated-callback-secret-more-than-32-characters';
   process.env.BETTER_AUTH_URL = 'http://localhost:3000';
   process.env.AUTH_GOOGLE_ID = 'callback-test-client';

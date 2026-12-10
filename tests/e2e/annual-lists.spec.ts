@@ -1,13 +1,11 @@
+import { localAdminConnection, testEnvironment } from '../../scripts/local-db-config';
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import pg from 'pg';
 
 test('跨年活動、伺服器查詢與分批、管理清單與返回條件', async ({ page, context }) => {
   test.setTimeout(90_000);
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') {
-    throw new Error('Refusing non-test DB');
-  }
-  const db = new pg.Client({ user: 'memoir_owner', password: process.env.DB_OWNER_PASSWORD });
+  const db = new pg.Client(localAdminConnection());
   const prefix = 'annual-' + randomUUID();
   const memberIds = Array.from({ length: 21 }, (_, index) => `${prefix}-member-${String(index).padStart(2, '0')}`);
   const eventIds = Array.from({ length: 31 }, (_, index) => `${prefix}-event-${String(index).padStart(2, '0')}`);
@@ -16,7 +14,7 @@ test('跨年活動、伺服器查詢與分批、管理清單與返回條件', as
   const event = eventIds[0];
   const draftSlugs = [prefix + '-draft-a', prefix + '-draft-b'];
   const token = randomUUID();
-  const signature = createHmac('sha256', 'isolated-e2e-secret-at-least-32-characters').update(token).digest('base64');
+  const signature = createHmac('sha256', testEnvironment.BETTER_AUTH_SECRET).update(token).digest('base64');
 
   await db.connect();
   try {

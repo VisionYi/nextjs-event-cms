@@ -1,3 +1,4 @@
+import { configureTestEnvironment, localAdminConnection } from '../../scripts/local-db-config';
 import { ROLES } from '../../src/lib/constants';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -11,24 +12,13 @@ import {
 } from '@/services/comments';
 
 async function main() {
-  if (
-    process.env.PGHOST !== '127.0.0.1' ||
-    process.env.PGPORT !== '5444' ||
-    process.env.PGDATABASE !== 'event_cms_test'
-  )
-    throw Error('Refusing non-isolated database');
+  configureTestEnvironment();
   const pool = getPool();
   const a = randomUUID(),
     b = randomUUID(),
     admin = randomUUID(),
     event = randomUUID();
-  const owner = new pg.Client({
-    host: '127.0.0.1',
-    port: 5444,
-    database: 'event_cms_test',
-    user: 'memoir_owner',
-    password: process.env.DB_OWNER_PASSWORD,
-  });
+  const owner = new pg.Client(localAdminConnection());
 
   await owner.connect();
   try {

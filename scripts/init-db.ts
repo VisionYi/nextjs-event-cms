@@ -8,9 +8,9 @@ import sharp from 'sharp';
 import { EVENTS, DETAIL } from './fixtures';
 import { createEventSchema } from '@/contracts/events';
 import { importBundle, loadBundle } from './activity-bundle';
+import { configureTestEnvironment, localAdminConnection } from './local-db-config';
 
 const testOnly = process.argv.includes('--test-only');
-const database = testOnly ? 'event_cms_test' : 'event_cms_dev';
 
 function prisma(args: string[], url?: string) {
   const result = spawnSync(process.execPath, ['./node_modules/prisma8-cli/dist/prisma.js', ...args], {
@@ -62,60 +62,65 @@ async function seedDemoAlbum(db: pg.Client) {
 }
 
 async function main() {
+  if (testOnly) configureTestEnvironment();
+  else if (process.env.APP_ENV !== 'local') throw new Error('Expected APP_ENV=local');
+
   const bundlePath = testOnly ? undefined : process.env.SEED_BUNDLE;
   const bundle = bundlePath ? await loadBundle(bundlePath) : undefined;
-  const ownerPassword = process.env.DB_OWNER_PASSWORD;
-  const appPassword = process.env.DB_APP_PASSWORD;
+  const { PGUSER, PGPASSWORD: appPassword } = process.env;
+  const options = localAdminConnection();
+  const { database } = options;
 
-  if (!ownerPassword || !appPassword) throw new Error('Local database credentials missing');
-  const options = { host: '127.0.0.1', port: 5444, user: 'memoir_owner', password: ownerPassword };
+  if (!PGUSER || !appPassword) throw new Error('Local database credentials missing');
+  const appRole = pg.escapeIdentifier(PGUSER);
   const admin = new pg.Client({ ...options, database: 'postgres' });
 
   await admin.connect();
   try {
-    const role = await admin.query('SELECT 1 FROM pg_roles WHERE rolname=\'memoir_app\'');
+    const role = await admin.query('SELECT 1 FROM pg_roles WHERE rolname=$1', [PGUSER]);
 
     if (!role.rowCount) {
-      const literal = appPassword.replaceAll('\'', '\'\'');
+      const literal = pg.escapeLiteral(appPassword);
 
-      await admin.query(`CREATE ROLE memoir_app LOGIN PASSWORD '${literal}' NOSUPERUSER NOCREATEDB NOCREATEROLE`);
-      await admin.query('ALTER ROLE memoir_app SET statement_timeout=\'3s\'');
+      await admin.query(`CREATE ROLE ${appRole} LOGIN PASSWORD ${literal} NOSUPERUSER NOCREATEDB NOCREATEROLE`);
+      await admin.query(`ALTER ROLE ${appRole} SET statement_timeout='3s'`);
     }
     const exists = await admin.query('SELECT 1 FROM pg_database WHERE datname=$1', [database]);
 
-    if (!exists.rowCount) await admin.query(`CREATE DATABASE ${database} OWNER memoir_owner`);
+    if (!exists.rowCount) await admin.query(`CREATE DATABASE ${pg.escapeIdentifier(database)} OWNER ${pg.escapeIdentifier(options.user)}`);
   } finally {
     await admin.end();
   }
   prisma(['contract', 'emit']);
-  const url = new URL(`postgresql://memoir_owner@127.0.0.1:5444/${database}`);
+  const url = new URL(`postgresql://${options.host}:${options.port}/${encodeURIComponent(database)}`);
 
-  url.password = ownerPassword;
+  url.username = encodeURIComponent(options.user);
+  url.password = encodeURIComponent(options.password);
   // 不自動同意刪欄位、改名、型別轉換或放寬權限；需要人工決策時即停止。
-  prisma(['db', 'update', '--db', url.href, '--dry-run', '--no-interactive'], url.href);
-  prisma(['db', 'update', '--db', url.href, '--no-interactive'], url.href);
+  prisma(['db', 'update', '--no-advance-ref', '--dry-run', '--no-interactive'], url.href);
+  prisma(['db', 'update', '--no-advance-ref', '--no-interactive'], url.href);
   const owner = new pg.Client({ ...options, database });
 
   await owner.connect();
   try {
-    await owner.query('GRANT USAGE ON SCHEMA prisma TO memoir_app; GRANT SELECT ON prisma.signatures TO memoir_app');
+    await owner.query(`GRANT USAGE ON SCHEMA prisma TO ${appRole}; GRANT SELECT ON prisma.signatures TO ${appRole}`);
     await owner.query('INSERT INTO admin_locks(id) VALUES (\'cms\') ON CONFLICT DO NOTHING');
-    await owner.query('GRANT SELECT, UPDATE ON admin_locks TO memoir_app; REVOKE ALL ON admin_audit_logs FROM memoir_app; GRANT SELECT, INSERT ON admin_audit_logs TO memoir_app');
+    await owner.query(`GRANT SELECT, UPDATE ON admin_locks TO ${appRole}; REVOKE ALL ON admin_audit_logs FROM ${appRole}; GRANT SELECT, INSERT ON admin_audit_logs TO ${appRole}`);
     await owner.query(`REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-      ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT, INSERT, UPDATE, DELETE ON TABLES FROM memoir_app;
-      GRANT USAGE ON SCHEMA public TO memoir_app;
-      GRANT SELECT, INSERT, UPDATE, DELETE ON public.events, public.event_details, public.members, public.auth_users, public.auth_accounts, public.auth_sessions, public.auth_verifications TO memoir_app;
-      GRANT SELECT, INSERT, UPDATE, DELETE ON public.comments, public.comment_likes TO memoir_app;
-      GRANT SELECT, INSERT ON public.event_categories TO memoir_app;
-      GRANT SELECT, INSERT ON public.event_photo_categories TO memoir_app;
-      GRANT UPDATE (removed_at) ON public.event_photo_categories TO memoir_app;
-      GRANT SELECT, INSERT, UPDATE ON public.event_photos TO memoir_app;`);
+      ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT, INSERT, UPDATE, DELETE ON TABLES FROM ${appRole};
+      GRANT USAGE ON SCHEMA public TO ${appRole};
+      GRANT SELECT, INSERT, UPDATE, DELETE ON public.events, public.event_details, public.members, public.auth_users, public.auth_accounts, public.auth_sessions, public.auth_verifications TO ${appRole};
+      GRANT SELECT, INSERT, UPDATE, DELETE ON public.comments, public.comment_likes TO ${appRole};
+      GRANT SELECT, INSERT ON public.event_categories TO ${appRole};
+      GRANT SELECT, INSERT ON public.event_photo_categories TO ${appRole};
+      GRANT UPDATE (removed_at) ON public.event_photo_categories TO ${appRole};
+      GRANT SELECT, INSERT, UPDATE ON public.event_photos TO ${appRole};`);
     if (bundle) await importBundle(owner, bundle);
   } finally {
     await owner.end();
   }
   if (bundle) return;
-  const client = new pg.Client({ ...options, database, user: 'memoir_app', password: appPassword });
+  const client = new pg.Client({ ...options, database, user: PGUSER, password: appPassword });
 
   await client.connect();
   try {

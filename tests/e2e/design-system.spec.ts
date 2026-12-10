@@ -1,3 +1,4 @@
+import { testEnvironment } from '../../scripts/local-db-config';
 import { expect, test } from '@playwright/test';
 import { createHmac, randomUUID } from 'node:crypto';
 import pg from 'pg';
@@ -5,14 +6,11 @@ import { ROLES } from '../../src/lib/constants';
 
 test('共用樣式維持核准色票、尺寸、欄位狀態與響應式版面', async ({ page, context }) => {
   test.setTimeout(90_000);
-  if (process.env.PGDATABASE !== 'event_cms_test' || process.env.PGHOST !== '127.0.0.1' || process.env.PGPORT !== '5444') {
-    throw new Error('Refusing non-test DB');
-  }
 
   const client = new pg.Client();
   const id = `design-e2e-${randomUUID()}`;
   const token = randomUUID();
-  const signature = createHmac('sha256', 'isolated-e2e-secret-at-least-32-characters').update(token).digest('base64');
+  const signature = createHmac('sha256', testEnvironment.BETTER_AUTH_SECRET).update(token).digest('base64');
   const defaultBlue = 'rgb(23, 105, 170)';
   const focusBlue = 'rgb(0, 80, 135)';
 
