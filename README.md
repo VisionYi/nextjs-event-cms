@@ -1,8 +1,8 @@
 # 天堂體系活動回憶錄｜Next.js 活動 CMS
 
-這是一個用 Next.js 做的社群活動回憶錄，讓訪客重看活動紀實、照片和影片，也讓主辦方能在後台整理內容、儲存草稿、發布和下架。Repo 附了合成資料，照下面的步驟就能在本機跑起來。
+這是一個用 Next.js 做的社群活動回憶錄，讓訪客重看活動紀實、照片和影片，也讓主辦方能在 CMS 後台整理內容、儲存草稿、發布和下架。此專案附了初始化資料，照下面的步驟就能在本機跑起來。
 
-![公開版首頁](docs/homepage.png)
+![公開版首頁](docs/Screenshot/homepage.png)
 
 [網站功能](#網站功能) · [本機啟動](#本機啟動) · [Docker Compose 本機部署](#docker-compose-本機部署) · [會員導入與角色](#會員導入與角色) · [操作截圖與測試](docs/demo.md) · [架構與技術決策](docs/architecture.md) · [資料庫關聯圖](docs/database-map.md) · [前端 Design Tokens](docs/design-tokens.md) · [Labs 後端練習](#labs-後端練習)
 
@@ -14,6 +14,12 @@
 | 會員 | 登入 `/login`、帳戶資料 `/member/profile` | 白名單會員以 Google 登入，填寫姓名與暱稱。完成設定後可在活動詳情留言、按讚或取消讚。 |
 | 管理員 | 活動管理 `/admin/events`、新增與編輯活動 | 用 TinyMCE 編輯文章，整理封面和相簿照片，儲存草稿、發布或下架。 |
 | 超級管理員 | 會員管理 `/admin/members`、操作紀錄 `/admin/audit` | 管理登入白名單、會員角色與啟用狀態，查閱後台操作紀錄。 |
+
+### CMS 後台活動編輯
+
+管理員可以調整活動基本資料、預覽 16:9 封面，並用 TinyMCE 編輯內文與維護活動時間軸。截圖中的活動已發布，儲存後會立即更新公開內容。
+
+![CMS 後台活動編輯畫面](docs/Screenshot/admin-event-edit.png)
 
 [一分鐘看活動怎麼發布](docs/demo.md#一分鐘看活動怎麼發布)
 

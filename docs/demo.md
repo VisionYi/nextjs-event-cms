@@ -2,32 +2,35 @@
 
 ## 一分鐘看活動怎麼發布
 
-1. **訪客找活動。** 從首頁搜尋或篩選活動，點進詳情看文章、相簿和留言。[活動首頁](homepage.png) · [活動詳情](activity.png)
-2. **管理員編輯草稿。** 在後台用 TinyMCE 寫活動紀實並存成草稿。活動清單會分別標示草稿與已發布的活動，訪客直接開草稿網址會收到 HTTP 404。[編輯器](editor.png) · [後台活動清單](admin-events.png) · [公開 404 頁](not-found.png)
+1. **訪客找活動。** 從首頁搜尋或篩選活動，點進詳情看文章、相簿和留言。[活動首頁](Screenshot/homepage.png) · [活動詳情](Screenshot/activity.png)
+2. **管理員編輯草稿。** 在後台用 TinyMCE 寫活動紀實並存成草稿。活動清單會分別標示草稿與已發布的活動，訪客直接開草稿網址會收到 HTTP 404。[編輯器](Screenshot/editor.png) · [後台活動清單](Screenshot/admin-events.png) · [公開 404 頁](Screenshot/not-found.png)
 3. **發布後回前台驗證。** 管理員按「活動發布」，訪客再開同一個活動網址就能看到文章。下架後，同一個網址再次回 HTTP 404。這段 `404 → 200 → 404` 可用[瀏覽器測試](../tests/e2e/cms.spec.ts)重現。
 
 ## 操作截圖
 
 | 畫面 | 觀察重點 |
 | --- | --- |
-| [活動首頁](homepage.png) | 公開活動、導覽及精選內容。 |
-| [活動詳情](activity.png) | 活動內容、相簿及頁尾。 |
-| [後台活動清單](admin-events.png) | 新存檔的草稿和已發布的活動同時出現在清單。 |
-| [TinyMCE](editor.png) | 管理員在 TinyMCE 裡排版文章，再存成草稿。 |
-| [活動找不到](not-found.png) | 草稿網址回 HTTP 404，仍可從導覽回首頁。 |
-| [權限不足](forbidden.png) | 一般會員打開管理頁會看到權限提示，也可以從導覽列回首頁。 |
+| [活動首頁](Screenshot/homepage.png) | 公開活動、導覽及精選內容。 |
+| [活動詳情](Screenshot/activity.png) | 活動內容、相簿及頁尾。 |
+| [後台活動清單](Screenshot/admin-events.png) | 新存檔的草稿和已發布的活動同時出現在清單。 |
+| [CMS 後台活動編輯](Screenshot/admin-event-edit.png) | 同一頁可修改活動基本資料、預覽或替換封面、編輯內文與時間軸。已發布的活動儲存後會立即更新公開內容，也可從此頁下架。 |
+| [TinyMCE](Screenshot/editor.png) | 管理員在 TinyMCE 裡排版文章，再存成草稿。 |
+| [活動找不到](Screenshot/not-found.png) | 草稿網址回 HTTP 404，仍可從導覽回首頁。 |
+| [權限不足](Screenshot/forbidden.png) | 一般會員打開管理頁會看到權限提示，也可以從導覽列回首頁。 |
 
-![活動首頁與精選內容](homepage.png)
+![活動首頁與精選內容](Screenshot/homepage.png)
 
-![活動詳情與相簿](activity.png)
+![活動詳情與相簿](Screenshot/activity.png)
 
-![後台活動清單中的草稿與已發布狀態](admin-events.png)
+![後台活動清單中的草稿與已發布狀態](Screenshot/admin-events.png)
 
-![後台的 TinyMCE 文章編輯器](editor.png)
+![CMS 後台活動編輯畫面，包含活動基本資料、封面預覽、TinyMCE 與時間軸](Screenshot/admin-event-edit.png)
 
-![活動 404 頁保留導覽與頁尾](not-found.png)
+![後台的 TinyMCE 文章編輯器](Screenshot/editor.png)
 
-![一般會員的後台權限頁](forbidden.png)
+![活動 404 頁保留導覽與頁尾](Screenshot/not-found.png)
+
+![一般會員的後台權限頁](Screenshot/forbidden.png)
 
 [瀏覽器測試](../tests/e2e/cms.spec.ts) · [交易與角色測試](../tests/integration/cms.integration.ts)
 
