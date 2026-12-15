@@ -3,8 +3,8 @@
 ## 一分鐘看活動怎麼發布
 
 1. **訪客找活動。** 從首頁搜尋或篩選活動，點進詳情看文章、相簿和留言。[活動首頁](Screenshot/homepage.png) · [活動詳情](Screenshot/activity.png)
-2. **管理員編輯草稿。** 在後台用 TinyMCE 寫活動紀實並存成草稿。活動清單會分別標示草稿與已發布的活動，訪客直接開草稿網址會收到 HTTP 404。[編輯器](Screenshot/editor.png) · [後台活動清單](Screenshot/admin-events.png) · [公開 404 頁](Screenshot/not-found.png)
-3. **發布後回前台驗證。** 管理員按「活動發布」，訪客再開同一個活動網址就能看到文章。下架後，同一個網址再次回 HTTP 404。這段 `404 → 200 → 404` 可用[瀏覽器測試](../tests/e2e/cms.spec.ts)重現。
+2. **管理員編輯草稿。** 在後台用 TinyMCE 寫活動紀實並存成草稿。後台清單會標出哪些活動是草稿、哪些已發布。訪客直接開草稿的網址時，網站會回傳 HTTP 404。[編輯器](Screenshot/editor.png) · [後台活動清單](Screenshot/admin-events.png) · [公開 404 頁](Screenshot/not-found.png)
+3. **發布後回前台驗證。** 管理員按「活動發布」後，訪客打開原本的網址就能看到文章。活動下架後，這個網址會再回傳 HTTP 404。整段 `404 → 200 → 404` 流程可以用[瀏覽器測試](../tests/e2e/cms.spec.ts)重現。
 
 ## 操作截圖
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | [活動首頁](Screenshot/homepage.png) | 公開活動、導覽及精選內容。 |
 | [活動詳情](Screenshot/activity.png) | 活動內容、相簿及頁尾。 |
-| [後台活動清單](Screenshot/admin-events.png) | 新存檔的草稿和已發布的活動同時出現在清單。 |
+| [後台活動清單](Screenshot/admin-events.png) | 清單同時列出剛存好的草稿和已發布的活動。 |
 | [CMS 後台活動編輯](Screenshot/admin-event-edit.png) | 同一頁可修改活動基本資料、預覽或替換封面、編輯內文與時間軸。已發布的活動儲存後會立即更新公開內容，也可從此頁下架。 |
 | [TinyMCE](Screenshot/editor.png) | 管理員在 TinyMCE 裡排版文章，再存成草稿。 |
 | [活動找不到](Screenshot/not-found.png) | 草稿網址回 HTTP 404，仍可從導覽回首頁。 |
@@ -52,7 +52,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-測試固定使用 `event_cms_test`，並從 `.env.local` 取得本機 PostgreSQL 位址與帳密。Playwright 用一個 worker 在 3210 port 啟動網站，媒體另外放在測試目錄。Google OAuth callback 由測試模擬。
+測試固定使用 `event_cms_test` 資料庫，從 `.env.local` 讀取本機 PostgreSQL 的位址和帳密。Playwright 使用一個 worker，網站在 `3210` 埠啟動，媒體檔案另存於測試目錄。測試會模擬 Google OAuth callback。
 
 ## 兩個練習
 

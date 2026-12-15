@@ -2,6 +2,7 @@
   "name": "nextjs-event-cms",
   "version": "0.1.1",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "predev": "node scripts/copy-tinymce.mjs",
     "dev": "next dev",

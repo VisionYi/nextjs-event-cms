@@ -2,6 +2,77 @@
 
 [資料庫關聯圖](database-map.md)
 
+## 網站資訊架構
+
+網站從首頁進入單場活動，會員功能和管理後台經由全站導覽進入。圖中的藍底表示頁內區塊，橘底表示外部服務，附路由的方框表示獨立頁面。
+
+```mermaid
+flowchart TB
+  subgraph Public["公開前台 · 訪客"]
+    Home["首頁 · /"]
+    Home --> Explore["活動探索 · 搜尋與篩選"]
+    Home --> Featured["精選活動"]
+    Home --> Albums["精選相簿"]
+    Home --> Videos["近期影片"]
+    Explore --> Detail["活動詳情 · /events/[slug]"]
+    Featured --> Detail
+    Detail --> Story["活動紀實與時間軸"]
+    Detail --> Album["單場相簿 · #event-album"]
+    Detail --> Film["活動精華影片"]
+    Detail --> Comments["公開留言"]
+    Albums -.->|跳到該場相簿| Album
+  end
+
+  subgraph Member["會員 · MEMBER 以上"]
+    Login["會員登入 · /login"]
+    Menu["全站導覽 · 會員選單"]
+    Profile["帳戶資料 · /member/profile"]
+    Login -->|登入後可用| Menu
+    Menu --> Profile
+  end
+
+  subgraph Admin["管理後台 · ADMIN 以上"]
+    Events["活動管理 · /admin/events"]
+    Events --> New["新增活動 · /admin/events/new"]
+    Events --> Edit["編輯活動 · /admin/events/[slug]/edit"]
+    Events -->|SUPER_ADMIN| Members["會員管理 · /admin/members"]
+    Events -->|SUPER_ADMIN| Audit["操作紀錄 · /admin/audit"]
+  end
+
+  Home -.->|訪客從全站導覽登入| Login
+  Login -.-> Google["Google OAuth"]
+  Menu -.->|管理員入口| Events
+  Comments -.->|未登入時導向登入| Login
+  Comments -.->|資料未完成時導向帳戶資料| Profile
+  Videos -.->|點擊播放| YouTube["YouTube"]
+  Film -.->|點擊播放| YouTube
+
+  classDef section fill:#e1ecff,stroke:#1769aa,color:#0d1c2f
+  classDef external fill:#fff4e8,stroke:#f28213,color:#0d1c2f
+  class Explore,Featured,Albums,Videos,Story,Album,Film,Comments,Menu section
+  class Google,YouTube external
+```
+
+白名單內的會員以 Google 登入，完成姓名與暱稱後可在活動詳情留言、按讚或刪除自己的留言。編輯頁集中維護基本資料、活動紀實、封面、時間軸、相簿和影片。超級管理員另可管理白名單、會員角色與啟用狀態，並查閱操作紀錄。
+
+## CMS 活動發布流程
+
+```mermaid
+flowchart LR
+  New["新增活動"] -->|儲存| Draft["草稿"]
+  Draft -->|開啟編輯頁並發布| Live["已發布"]
+  Live -->|編輯並儲存| Live
+  Live -->|下架| Hidden["已下架"]
+  Hidden -->|重新發布| Live
+  Draft -.-> Missing["公開詳情回 HTTP 404"]
+  Hidden -.-> Missing
+  Live -.-> Visible["首頁可查找<br/>同一活動網址可讀取已存內容"]
+```
+
+草稿與下架活動仍可在後台編輯。活動發布後，訪客可用原本的詳情網址查看。 [操作截圖](demo.md#一分鐘看活動怎麼發布) · [發布流程瀏覽器測試](../tests/e2e/cms.spec.ts)
+
+## 系統架構
+
 ```mermaid
 flowchart LR
   Browser["瀏覽器"] --> Page["Server Components"]
